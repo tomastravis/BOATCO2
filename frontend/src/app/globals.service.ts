@@ -1,16 +1,25 @@
 import { Injectable, signal } from '@angular/core';
 
+import { Port, Ship, VoyageEstimate } from './services/api.service';
+
+/**
+ * Shared application state. The sidebar writes selections here, the app
+ * component draws the route on the map, and the dashboard shows the result.
+ */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GlobalsService {
-  AppName: string = "BOATCO2"
-  shipsData = signal<any[]>([]);
-  portsData = signal<any[]>([]); // Updated to store ports data
-  filterShipValue = signal<string>('');
-  filterPortValue = signal<string>(''); // Add a filter value for ports
-  selectedShip = signal<{ name: string, imo: string } | null>(null); 
-  selectedPort = signal<{ port: string, country: string } | null>(null); // Add state for selected port
-  map: any; // Leaflet map type dynamically loaded
-  constructor() { }
+  AppName = 'BOATCO2';
+
+  shipsData = signal<Ship[]>([]);
+  portsData = signal<Port[]>([]);
+
+  selectedShip = signal<Ship | null>(null);
+  originPort = signal<Port | null>(null);
+  destinationPort = signal<Port | null>(null);
+
+  estimate = signal<VoyageEstimate | null>(null);
+  estimating = signal(false);
+  estimateError = signal<string | null>(null);
 }

@@ -1,51 +1,57 @@
 <div class="container">
-    <aside class="sidebar">
-      <h2>Route Details</h2>
-      <form>
-      <ng-select [items]="shipsData"
-        bindLabel="name"
-        bindValue="imo"
-        placeholder="Select an option"
-        [(ngModel)]="selectedShip"
-        [notFoundText]="'No items found'">
-      </ng-select>
-        <!-- Input for dynamic filtering -->
-      <label for="boatSearch">Search and Select Ship:</label>
-      <input
-        id="boatSearch"
-        type="text"
-        placeholder="Type to search ships..."
-        (input)="onInputShip($event)"
-      />
-      <!-- Display filtered ships dynamically -->
-      <ul *ngIf="filteredShips().length > 0">
-        @for (ship of filteredShips(); track ship.imo) {
-          <li (click)="onSelectShip(ship.imo)">
-            {{ ship.name }} (IMO: {{ ship.imo }})
-          </li>
-        }
-      </ul>
-  
-      <div *ngIf="filteredShips().length === 0">
-        <p>No ships found matching your search.</p>
-      </div>
-  
-        <!-- Checkbox selection -->
-        <fieldset>
-          <legend>Select metrics:</legend>
-          <label>
-            <input type="checkbox" name="metric" value="daily"> Daily
-          </label>
-          <label>
-            <input type="checkbox" name="metric" value="weekly"> Weekly
-          </label>
-          <label>
-            <input type="checkbox" name="metric" value="monthly"> Monthly
-          </label>
-        </fieldset>
-  
-        <!-- Submit button (for later POST requests) -->
-        <button type="submit" class="btn-submit">Submit</button>
-      </form>
-    </aside>
-  </div>
+  <aside class="sidebar">
+    <h2>Route Details</h2>
+
+    <p class="load-error" *ngIf="loadError()">{{ loadError() }}</p>
+
+    <label for="shipSelect">Ship</label>
+    <ng-select
+      id="shipSelect"
+      [items]="globals.shipsData()"
+      bindLabel="name"
+      placeholder="Select a ship"
+      [ngModel]="globals.selectedShip()"
+      (ngModelChange)="onSelectShip($event)"
+      [notFoundText]="'No ships found'"
+    >
+      <ng-template ng-option-tmp let-ship="item">
+        {{ ship.name }} <small>({{ ship.ship_type }}, IMO {{ ship.imo }})</small>
+      </ng-template>
+    </ng-select>
+    <p class="hint" *ngIf="globals.selectedShip() as ship">
+      {{ ship.ship_type }} · annual average {{ ship.co2_kg_per_nm | number: '1.0-0' }} kg
+      CO₂ per nautical mile
+    </p>
+
+    <label for="originSelect">Origin port</label>
+    <ng-select
+      id="originSelect"
+      [items]="portOptions()"
+      bindLabel="label"
+      placeholder="Select origin port"
+      [ngModel]="globals.originPort()"
+      (ngModelChange)="onSelectOrigin($event)"
+      [notFoundText]="'No ports found'"
+    ></ng-select>
+
+    <label for="destinationSelect">Destination port</label>
+    <ng-select
+      id="destinationSelect"
+      [items]="portOptions()"
+      bindLabel="label"
+      placeholder="Select destination port"
+      [ngModel]="globals.destinationPort()"
+      (ngModelChange)="onSelectDestination($event)"
+      [notFoundText]="'No ports found'"
+    ></ng-select>
+
+    <button type="button" class="btn-submit" [disabled]="!canEstimate()" (click)="estimate()">
+      {{ globals.estimating() ? 'Estimating…' : 'Estimate CO₂' }}
+    </button>
+
+    <p class="hint">
+      Estimates use each ship's annual-average CO₂ per nautical mile, so they are
+      indicative only — see the method note with your result.
+    </p>
+  </aside>
+</div>

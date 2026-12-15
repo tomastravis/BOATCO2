@@ -1,48 +1,71 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+
+export interface Ship {
+  imo: string;
+  name: string;
+  ship_type: string;
+  fuel_kg_per_nm: number;
+  co2_kg_per_nm: number;
+}
+
+export interface Port {
+  port: string;
+  country: string;
+  locode: string;
+  lat: number;
+  lon: number;
+}
+
+export interface VoyageEstimate {
+  ship: Ship;
+  origin: { port: string; country?: string; lat: number; lon: number };
+  destination: { port: string; country?: string; lat: number; lon: number };
+  route_geojson: {
+    type: string;
+    geometry: { type: string; coordinates: [number, number][] };
+    properties?: Record<string, unknown>;
+  };
+  distance_nm: number;
+  fuel_kg: number;
+  fuel_tonnes: number;
+  co2_kg: number;
+  co2_tonnes: number;
+  co2_tonnes_low: number;
+  co2_tonnes_high: number;
+  method: string;
+  data_vintage: string;
+}
 
 @Injectable({
-  providedIn: 'root', // Disponible globalmente en la aplicación
+  providedIn: 'root',
 })
 export class ApiService {
+  private apiUrl = environment.apiBaseUrl;
 
-  private apiUrl = 'http://localhost:8000'; // Cambia esto por tu URL de API
+  constructor(private http: HttpClient) {}
 
-  constructor(private http: HttpClient) { }
-
-  getBoats(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/get_boats`).pipe(
-      catchError(error => {
-        console.error('Error fetching data:', error);
-        return throwError(error);
-      })
-    );
+  getBoats(): Observable<Ship[]> {
+    return this.http.get<Ship[]>(`${this.apiUrl}/get_boats`);
   }
 
-  getPorts(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/get_ports`).pipe(
-      catchError(error => {
-        console.error('Error fetching data:', error);
-        return throwError(error);
-      })
-    );
+  getPorts(): Observable<Port[]> {
+    return this.http.get<Port[]>(`${this.apiUrl}/get_ports`);
   }
 
-  // Ejemplo de POST request
-  enviarDatos(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/datos`, data);
-  }
-
-  // Ejemplo de PUT request
-  actualizarDatos(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/datos/${id}`, data);
-  }
-
-  // Ejemplo de DELETE request
-  borrarDatos(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/datos/${id}`);
+  estimateVoyage(ship: Ship, origin: Port, destination: Port): Observable<VoyageEstimate> {
+    return this.http.post<VoyageEstimate>(`${this.apiUrl}/estimate_voyage`, {
+      imo: ship.imo,
+      origin: { port: origin.port, country: origin.country, lat: origin.lat, lon: origin.lon },
+      destination: {
+        port: destination.port,
+        country: destination.country,
+        lat: destination.lat,
+        lon: destination.lon,
+      },
+    });
   }
 }
