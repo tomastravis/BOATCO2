@@ -1,16 +1,18 @@
 <app-header></app-header>
 
-<app-sidebar></app-sidebar>
+<div class="layout">
+  <app-sidebar></app-sidebar>
 
-<main>
-  <div class="content">
-    <p class="intro">
-      Estimate a ship voyage's CO₂ emissions from its route distance and the ship's
-      annual-average emissions per nautical mile. Results are indicative only.
-    </p>
+  <main>
+    <div class="content">
+      <p class="intro">
+        Estimate a ship voyage's CO₂ emissions from its route distance and the ship's
+        annual-average emissions per nautical mile. Results are indicative only.
+      </p>
 
-    <app-dashboard></app-dashboard>
-    <div id="map" class="leaflet-map"></div>
-    <p class="map-error" *ngIf="mapError()">{{ mapError() }}</p>
-  </div>
-</main>
+      <app-dashboard id="results"></app-dashboard>
+      <div id="map" class="leaflet-map"></div>
+      <p class="map-error" *ngIf="mapError()">{{ mapError() }}</p>
+    </div>
+  </main>
+</div>

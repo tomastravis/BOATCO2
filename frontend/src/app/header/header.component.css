@@ -1,86 +1,130 @@
-header { 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem;
-    position: fixed; /* Keep the header fixed at the top */
-    top: 0;
-    left: 0;
-    width: 100%;
-    background-color: white; /* Ensures header remains visible */
-    z-index: 1000; /* Makes sure the header is above other content */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Optional shadow */
-    box-sizing: border-box;
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+  padding: 0.5rem 1rem;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background-color: white;
+  z-index: 1100; /* above Leaflet controls and dropdown panels */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.logo-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: none;
+}
+
+.logo-title img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.logo-title h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.04rem;
+  white-space: nowrap;
+}
+
+.pill-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  --pill-accent: var(--bright-blue);
+  background: color-mix(in srgb, var(--pill-accent) 5%, transparent);
+  color: var(--pill-accent);
+  padding: 0.375rem 0.75rem;
+  border-radius: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+.pill:hover {
+  background: color-mix(in srgb, var(--pill-accent) 15%, transparent);
+}
+
+.pill-group .pill:nth-child(6n + 1) { --pill-accent: var(--bright-blue); }
+.pill-group .pill:nth-child(6n + 2) { --pill-accent: var(--french-violet); }
+.pill-group .pill:nth-child(6n + 3),
+.pill-group .pill:nth-child(6n + 4),
+.pill-group .pill:nth-child(6n + 5) { --pill-accent: var(--hot-red); }
+
+.social-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.social-links path {
+  transition: fill 0.3s ease;
+  fill: var(--gray-400);
+}
+.social-links a:hover svg path {
+  fill: var(--gray-900);
+}
+
+/* Phone: compact two-row header — logo/title/socials on row one,
+   nav pills in one horizontally scrollable row underneath.
+   Nothing wraps into a tall stack or overlaps the title. */
+@media screen and (max-width: 860px) {
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand social"
+      "nav nav";
+    row-gap: 0.25rem;
+    column-gap: 0.5rem;
+    min-height: 0;
+    padding: 0.5rem 0.75rem 0.6rem;
   }
 
-  .logo-title {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
+  .logo-title { grid-area: brand; }
+  .logo-title img { width: 34px; height: 34px; }
+  .logo-title h1 { font-size: 1.4rem; }
+
+  .social-links { grid-area: social; }
+  .social-links a { width: 36px; height: 36px; }
 
   .pill-group {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    grid-area: nav;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
   }
-
-  .pill {
-    display: flex;
-    align-items: center;
-    --pill-accent: var(--bright-blue);
-    background: color-mix(in srgb, var(--pill-accent) 5%, transparent);
-    color: var(--pill-accent);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    border-radius: 2.75rem;
-    border: 0;
-    transition: background 0.3s ease;
-    font-family: var(--inter-font);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 1.4rem;
-    letter-spacing: -0.00875rem;
-    text-decoration: none;
-    -webkit-transition-duration: 0.1s;
-    transition-duration: 0.1s;
-    cursor: pointer;
-  }
-  .pill:hover {
-    background: color-mix(in srgb, var(--pill-accent) 15%, transparent);
-  }
-
-  .pill-group .pill:nth-child(6n + 1) {
-    --pill-accent: var(--bright-blue);
-  }
-  .pill-group .pill:nth-child(6n + 2) {
-    --pill-accent: var(--french-violet);
-  }
-  .pill-group .pill:nth-child(6n + 3),
-  .pill-group .pill:nth-child(6n + 4),
-  .pill-group .pill:nth-child(6n + 5) {
-    --pill-accent: var(--hot-red);
-  }
-
-  .pill-group svg {
-    margin-inline-start: 0.25rem;
-  }
-
-  .social-links {
-    display: flex;
-    align-items: center;
-    gap: 0.73rem;
-    padding-right: 1rem; /* Add some padding on the right to avoid cutoff */
-  }
-
-  .social-links path {
-    transition: fill 0.3s ease;
-    fill: var(--gray-400);
-  }
-
-  .social-links a:hover svg path {
-    fill: var(--gray-900);
-  }
+  .pill-group::-webkit-scrollbar { display: none; }
+  .pill { flex: none; }
+}

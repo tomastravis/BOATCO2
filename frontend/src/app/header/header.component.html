@@ -1,9 +1,9 @@
 <header class="header">
     <div class="logo-title">
-      <img src="logo.jpg" width="50" height="50" priority alt="Logo" class="logo-title">
+      <img src="logo.jpg" width="40" height="40" priority alt="Logo" class="logo-title">
       <h1>{{ globals.AppName }}</h1>
     </div>
-      <div class="pill-group">
+      <nav class="pill-group" aria-label="Main">
         @for (item of [
           { title: 'Main dashboard'},
           { title: 'CO2 Costs Calculator'},
@@ -18,7 +18,7 @@
             <span>{{ item.title }}</span>
           </a>
         }
-      </div>
+      </nav>
       <div class="social-links">
         <a
           href="https://github.com/tomastravis/BOATCO2"
