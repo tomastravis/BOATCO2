@@ -7,9 +7,13 @@
     <label for="shipSelect">Ship</label>
     <ng-select
       id="shipSelect"
-      [items]="globals.shipsData()"
+      [items]="shipOptions()"
       bindLabel="name"
-      placeholder="Select a ship"
+      placeholder="Type at least 2 letters to search ships"
+      [typeahead]="shipTypeahead$"
+      [minTermLength]="2"
+      [loading]="shipSearchLoading()"
+      typeToSearchText="Type at least 2 letters to search ships"
       [ngModel]="globals.selectedShip()"
       (ngModelChange)="onSelectShip($event)"
       [notFoundText]="'No ships found'"
