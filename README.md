@@ -17,8 +17,9 @@ CO₂ for a voyage ≈ route distance (nautical miles) × ship's CO₂ per nauti
 - **Route distance** comes from the open-source
   [`searoute`](https://pypi.org/project/searoute/) library, which finds a
   shortest sea route over a maritime network derived from Eurostat's
-  SeaRoute/MARNET data. It is a schematic shipping-lane route, not a
-  navigational route.
+  SeaRoute/MARNET data, post-processed so segments that would cut across
+  land are detoured over water (Natural Earth land mask; see DATA.md).
+  It is a schematic shipping-lane route, not a navigational route.
 - **CO₂ per nautical mile** is a per-ship *annual average* from the dataset in
   `backend/data/` (see [DATA.md](DATA.md) for provenance and limits).
 

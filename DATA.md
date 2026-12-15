@@ -25,13 +25,15 @@ to avoid breaking anything that reads it).
   with ship-registry data:
   https://gitlab.algobank.oecd.org/Yuri.KIM/ais/-/blob/a79384aa7713ac6eea8f8e02413d2b7866956699/guideline/Guideline-monthly21.ipynb
   — *evidenced*
-- **Inference:** this file most likely derives from an EU-MRV-based and/or
-  OECD-ITF AIS-derived per-ship dataset from around 2019–2021, supplied during
-  the original master's dissertation. The values differ slightly from the
-  OECD notebook (ASTORIA: 139.07 kg fuel/nm here vs 157.56 there), so it is a
-  different year or aggregation. The exact source, year and reuse licence are
-  **unknown** and must be confirmed before the raw file is redistributed
-  beyond this repository.
+- **Evidenced (16 Dec 2026):** Tomas uploaded the original dissertation
+  material. Every one of the 11,614 rows here appears, with identical
+  fuel/CO₂ values, in his `MRV_extract.csv` (12,255 ships), alongside the
+  official workbook "EU MRV Publication of information 2022 v52"
+  (24/08/2023). So this is the **EU MRV 2022 reporting-year** per-ship
+  data (EMSA THETIS-MRV publication), filtered to ships with usable
+  per-distance values. The raw uploaded files are **not** committed to
+  this repo; reuse licence for derived publication still to confirm
+  with EMSA/teacher (see checklist).
 - Accuracy limits (*evidenced* by the indicator definition): kg/nm is an
   annual average over all voyages, speeds, loads and weather. It is not a
   per-voyage measurement, and the fleet has changed since the data was
@@ -42,23 +44,64 @@ to avoid breaking anything that reads it).
 Columns: `PORT`, `COUNTRY`, `ISEU`, `LOCODE`, `LAT`, `LON`, `PORT_CALL count`.
 Some rows have missing coordinates (`NA`) and are filtered out by the API.
 
-- **Inference:** the LOCODE + ISEU flag + port-call counts look like an
+- **Evidenced (16 Dec 2026):** Tomas's uploaded `ports_coordinates.csv`
+  (1,471 ports, same columns) is the source of this file (1,466 rows).
+  **Inference:** the LOCODE + ISEU flag + port-call counts look like an
   EMSA/Eurostat-style port-call dataset. Exact source and year: **unknown**.
 
 ## `cluster_coordinates.csv` (6,881 rows) and `network.csv` (26,755 rows)
 
 - *Evidenced:* a global grid of nodes (2.5° longitude steps, port coordinates
   appended at the end) and edges with a `count` and `distance`. No current
-  code reads either file.
-- **Inference:** these are remnants of the original dissertation algorithm —
-  the ocean divided into grid "clusters", edges weighted by how often ships
-  sailed them (presumably from AIS traffic), with a shortest-path search
-  producing a realistic shipping-lane route. Current routing instead uses the
-  `searoute` library (Eurostat SeaRoute/MARNET-derived network; see
-  https://pypi.org/project/searoute/).
+  code reads either file. 1,346 of our 1,412 ports appear in the graph at
+  their exact coordinates; the other 66 would snap to a nearest node up to
+  ~119 nm away (checked 16 Dec 2026). Tomas recalled 16 Dec 2026 that the
+  nodes came from his dissertation teacher and port coordinates were
+  approximated to their closest graph node.
+- **Evidenced (16 Dec 2026, original R scripts uploaded by Tomas):** the
+  dissertation algorithm (`network_preparation.R`, `build_network.R`,
+  `distance_calculator.R`) built a 2.5° global grid, dropped every cell
+  intersecting Natural Earth 1:10m land, took cell centroids (lat > -69),
+  and hand-added strait/canal waypoints (`global_coordinates.csv`, e.g.
+  Gibraltar, Suez). AIS observations were snapped to their nearest grid
+  node; consecutive node transitions per ship (<24 h apart) became edges
+  with a `count` and haversine `distance` (<360 nm). Origin/destination
+  were snapped to the closest node, the two snap legs added to the
+  Dijkstra shortest path, and the total rounded to the nearest 10 nm.
+  Weaknesses: 2.5° cells leave no nodes in narrow straits/coastal water,
+  straight centroid-to-centroid segments can cross land, and port snap
+  legs can be long. The graph in this repo (6,881 nodes, port coordinates
+  appended) is a later build than the uploaded one (5,534 nodes).
+  Current routing instead uses the `searoute` library (Eurostat
+  SeaRoute/MARNET-derived network; see https://pypi.org/project/searoute/)
+  plus the land-mask repair below.
 - Decision pending: archive these as dissertation artefacts with an
   explanation, or revive them as an alternative traffic-weighted routing
   mode. Do not delete them silently.
+
+## Routing network and land mask — evidenced
+
+- Current routing uses the `searoute` library (Eurostat
+  SeaRoute/MARNET-derived network, Apache-2.0;
+  https://pypi.org/project/searoute/), pinned in
+  `backend/requirements.txt`. Ports snap to the nearest network node:
+  for our 1,412 ports the snap leg is median ~12 nm, p90 ~50 nm, worst
+  ~364 nm (inland ports). We keep each port's true coordinates and add
+  a connector leg to its node.
+- The coarse network's straight segments (and connector legs) sometimes
+  cut across land — e.g. Malaysia/Singapore. `backend/app/services/
+  landmask.py` repairs those segments with a local A* detour over water
+  cells of a land mask rasterised from **Natural Earth 1:10m land
+  polygons (public domain, no permission needed;
+  https://www.naturalearthdata.com/about/terms-of-use/)** — the same
+  dataset the dissertation graph used — at 0.025 degrees/cell
+  (`backend/data/landmask_0.025.gz.b85`, regenerate with
+  `tools/generate_landmask.py`). Canal transits (Suez, Panama, Kiel,
+  Corinth) are exempt. Inland/river/Great-Lakes ports the network does
+  not serve can still show land-crossing legs; no sane detour is
+  invented for them.
+- Reported distance is the haversine length of the final drawn
+  polyline (densified along great circles), so map and number agree.
 
 ## Planned refresh (not done yet)
 
