@@ -5,7 +5,8 @@
   ],
   "services": {
     "frontend": {
-      "root": "frontend/"
+      "root": "frontend/",
+      "framework": "angular"
     },
     "backend": {
       "root": "backend/",
@@ -14,7 +15,8 @@
         "app/**/*.py": {
           "excludeFiles": "{data/network.csv,data/cluster_coordinates.csv,tests/**}"
         }
-      }
+      },
+      "framework": "fastapi"
     }
   },
   "rewrites": [
