@@ -157,6 +157,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
       next: (estimate) => {
         this.globals.estimate.set(estimate);
         this.globals.estimating.set(false);
+        // On a phone the result/map sit below the form: bring them into
+        // view so the estimate does not appear to do nothing.
+        if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+          document
+            .getElementById('results')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       },
       error: () => {
         this.globals.estimate.set(null);

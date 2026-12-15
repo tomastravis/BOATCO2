@@ -1,30 +1,52 @@
+:host {
+  display: block;
+  --header-height: 64px;
+}
+
+/* Desktop: form in a left column, results + map on the right.
+   Neither column is fixed/absolute, so nothing can hide under the map. */
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+}
+
+app-sidebar {
+  min-width: 0;
+}
+
 main {
-  margin-left: 280px; /* sidebar width + padding */
-  padding: 5rem 1.5rem 1.5rem;
-  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.5rem 2rem 2rem;
 }
 
 .content {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  /* Use more of a wide screen instead of leaving the right-hand side
-     empty, while still capping the line length on very wide displays. */
-  max-width: 1400px;
+  max-width: 1200px;
+  margin-inline: auto;
+  min-width: 0;
 }
 
 .intro {
   max-width: 90ch;
 }
 
+#results {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
 #map {
+  position: relative;
+  z-index: 0; /* keep Leaflet panes/controls below header + dropdowns */
   width: 100%;
-  height: 500px;
-  /* Grow a little on tall/wide screens, but never dominate the page. */
   height: min(65vh, 640px);
   min-height: 360px;
+  border-radius: 0.5rem;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  background: #e8eef2; /* visible panel while tiles load */
+  background: #e8eef2;
 }
 
 .map-error {
@@ -32,9 +54,27 @@ main {
   font-weight: 600;
 }
 
-@media screen and (max-width: 800px) {
+/* Phone / narrow tablet: one column — Route Details form first,
+   then intro, result and map below it. No fixed sidebar overlay. */
+@media screen and (max-width: 860px) {
+  :host {
+    --header-height: 108px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   main {
-    margin-left: 0;
-    padding-top: 1rem;
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .content {
+    gap: 1rem;
+  }
+
+  #map {
+    height: min(55dvh, 480px);
+    min-height: 320px;
   }
 }

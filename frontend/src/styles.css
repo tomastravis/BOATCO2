@@ -1,4 +1,12 @@
-html,body {
+*, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html,body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
     --bright-blue: oklch(51.01% 0.274 263.83);
     --electric-violet: oklch(53.18% 0.28 296.97);
     --french-violet: oklch(47.66% 0.246 305.88);
@@ -35,7 +43,7 @@ html,body {
   }
 
   h1 {
-    font-size: 3.125rem;
+    font-size: clamp(1.4rem, 4vw, 2rem);
     color: var(--gray-900);
     font-weight: 500;
     line-height: 100%;
@@ -58,11 +66,6 @@ html,body {
   }
 
   @media screen and (max-width: 650px) {
-    .content {
-      flex-direction: column;
-      width: max-content;
-    }
-
     .divider {
       height: 1px;
       width: 100%;
