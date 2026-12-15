@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -13,8 +14,14 @@ import { ApiService, Port, Ship } from '../services/api.service';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
 })
-export class SidebarComponent implements OnInit {
+export class SidebarComponent implements OnInit, OnDestroy {
   loadError = signal<string | null>(null);
+
+  /** Ship options come from the server-side search, not a full download. */
+  shipOptions = signal<Ship[]>([]);
+  shipSearchLoading = signal(false);
+  shipTypeahead$ = new Subject<string>();
+  private shipSearchSub?: Subscription;
 
   /** Ports labelled "Name (CC)" for the dropdowns. */
   portOptions = computed(() =>
@@ -39,13 +46,28 @@ export class SidebarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.apiService.getBoats().subscribe({
-      next: (ships) => this.globals.shipsData.set(ships),
-      error: () =>
-        this.loadError.set(
-          'Could not load ships from the backend. Is it running on the configured API URL?',
-        ),
-    });
+    this.shipSearchSub = this.shipTypeahead$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((term) => {
+          this.shipSearchLoading.set(true);
+          return this.apiService.searchBoats(term);
+        }),
+      )
+      .subscribe({
+        next: (ships) => {
+          this.shipOptions.set(ships);
+          this.shipSearchLoading.set(false);
+        },
+        error: () => {
+          this.shipOptions.set([]);
+          this.shipSearchLoading.set(false);
+          this.loadError.set(
+            'Could not search ships on the backend. Is it running on the configured API URL?',
+          );
+        },
+      });
     this.apiService.getPorts().subscribe({
       next: (ports) => this.globals.portsData.set(ports),
       error: () =>
@@ -53,6 +75,10 @@ export class SidebarComponent implements OnInit {
           'Could not load ports from the backend. Is it running on the configured API URL?',
         ),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.shipSearchSub?.unsubscribe();
   }
 
   onSelectShip(ship: Ship | null): void {

@@ -32,6 +32,19 @@ class VoyageApiTests(unittest.TestCase):
         self.assertIn("fuel_kg_per_nm", boat)
         self.assertIn("ship_type", boat)
 
+    def test_search_boats_finds_astoria_and_limits_results(self):
+        response = self.client.get("/search_boats", params={"q": "astoria"})
+        self.assertEqual(response.status_code, 200)
+        names = [boat["name"] for boat in response.json()]
+        self.assertTrue(any(name.startswith("ASTORIA") for name in names))
+        self.assertLessEqual(len(names), 20)
+
+    def test_api_prefix_routes_work_for_vercel(self):
+        self.assertEqual(self.client.get("/api/health").status_code, 200)
+        response = self.client.get("/api/search_boats", params={"q": "5383304"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["imo"], "5383304")
+
     def test_get_ports_numeric_coordinates(self):
         response = self.client.get("/get_ports")
         self.assertEqual(response.status_code, 200)

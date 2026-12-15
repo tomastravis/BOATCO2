@@ -1,7 +1,16 @@
 // API base URL for the BOATCO2 backend.
-// Local development default. For a deployed frontend, change this to the
-// public backend URL (and add that origin to BOATCO2_CORS_ORIGINS on the
-// backend). Do not hard-code localhost anywhere else.
+//
+// Deployed (Vercel): the frontend and backend share one origin and the
+// backend is routed under /api (see vercel.json at the repository root),
+// so no CORS configuration is needed in production.
+// Local development: `ng serve` runs on localhost:4200 and the FastAPI
+// backend on localhost:8000, so point there instead.
+const isLocalDev =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1') &&
+  window.location.port === '4200';
+
 export const environment = {
-  apiBaseUrl: 'http://localhost:8000',
+  apiBaseUrl: isLocalDev ? 'http://localhost:8000' : '/api',
 };

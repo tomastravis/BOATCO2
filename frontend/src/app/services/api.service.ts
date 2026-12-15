@@ -48,8 +48,11 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  getBoats(): Observable<Ship[]> {
-    return this.http.get<Ship[]>(`${this.apiUrl}/get_boats`);
+  /** Search ships server-side instead of downloading the full ship list. */
+  searchBoats(query: string): Observable<Ship[]> {
+    return this.http.get<Ship[]>(`${this.apiUrl}/search_boats`, {
+      params: { q: query, limit: 20 },
+    });
   }
 
   getPorts(): Observable<Port[]> {

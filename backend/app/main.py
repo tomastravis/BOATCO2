@@ -31,11 +31,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(router.api_boat_list)
-app.include_router(router.api_port_list)
-app.include_router(router.api_route_calc)
+for _router in (router.api_boat_list, router.api_port_list, router.api_route_calc):
+    app.include_router(_router)
+    # On Vercel the frontend calls same-origin /api/* and the rewrite to this
+    # service preserves the /api prefix, so mount the same routes there too.
+    app.include_router(_router, prefix="/api")
 
 
 @app.get("/health")
+@app.get("/api/health")
 async def health():
     return {"status": "ok"}

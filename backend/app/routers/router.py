@@ -3,7 +3,7 @@
 import logging
 from typing import List, Optional, Tuple
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.services.data import boats_by_imo, load_boats, load_ports
@@ -56,6 +56,35 @@ async def get_boats() -> list:
     must present estimates derived from them as indicative only.
     """
     return load_boats()
+
+
+@api_boat_list.get("/search_boats")
+async def search_boats(
+    q: str = Query(min_length=2, max_length=80),
+    limit: int = Query(default=20, ge=1, le=50),
+) -> list:
+    """Search ships by name, IMO or type; returns at most ``limit`` matches.
+
+    This replaces downloading the full 11,614-ship list (~1.33 MB) on every
+    page load. Exact/prefix name and IMO matches rank first.
+    """
+    needle = q.strip().lower()
+    if len(needle) < 2:
+        return []
+    ranked = []
+    for boat in load_boats():
+        name = boat["name"].lower()
+        if boat["imo"] == needle or name == needle:
+            rank = 0
+        elif name.startswith(needle) or boat["imo"].startswith(needle):
+            rank = 1
+        elif needle in name or needle in boat["ship_type"].lower():
+            rank = 2
+        else:
+            continue
+        ranked.append((rank, boat["name"], boat))
+    ranked.sort(key=lambda item: (item[0], item[1]))
+    return [boat for _, _, boat in ranked[:limit]]
 
 
 @api_port_list.get("/get_ports")
