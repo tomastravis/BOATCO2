@@ -24,7 +24,7 @@ class RouteRequest(BaseModel):
     speed_knot: Optional[float] = 15
     append_orig_dest: Optional[bool] = True
     restrictions: Optional[List[str]] = ["northwest"]
-    include_ports: Optional[bool] = True
+    include_ports: Optional[bool] = False
     return_passages: Optional[bool] = True
 
 
