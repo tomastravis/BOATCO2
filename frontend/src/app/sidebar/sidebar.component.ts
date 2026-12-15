@@ -1,6 +1,16 @@
-import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
-import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { CommonModule } from '@angular/common';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID, computed, signal } from '@angular/core';
+import {
+  EMPTY,
+  Subject,
+  Subscription,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  retry,
+  switchMap,
+  timer,
+} from 'rxjs';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 
@@ -15,13 +25,17 @@ import { ApiService, Port, Ship } from '../services/api.service';
   styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent implements OnInit, OnDestroy {
+  /** Persistent, user-friendly error (only after retries are exhausted). */
   loadError = signal<string | null>(null);
+  /** True while the port list is loading (including cold-start retries). */
+  portsLoading = signal(true);
 
   /** Ship options come from the server-side search, not a full download. */
   shipOptions = signal<Ship[]>([]);
   shipSearchLoading = signal(false);
   shipTypeahead$ = new Subject<string>();
   private shipSearchSub?: Subscription;
+  private portsSub?: Subscription;
 
   /** Ports labelled "Name (CC)" for the dropdowns. */
   portOptions = computed(() =>
@@ -43,42 +57,79 @@ export class SidebarComponent implements OnInit, OnDestroy {
   constructor(
     public globals: GlobalsService,
     private apiService: ApiService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) {}
 
   ngOnInit(): void {
+    // Never fetch during server prerendering: the relative /api URL cannot
+    // resolve there, and the resulting error was baked into the prerendered
+    // HTML as a red banner that flashed on every page load.
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     this.shipSearchSub = this.shipTypeahead$
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
         switchMap((term) => {
           this.shipSearchLoading.set(true);
-          return this.apiService.searchBoats(term);
+          return this.apiService.searchBoats(term).pipe(
+            // Handle the error inside switchMap so one failed search does
+            // not kill the typeahead stream for the rest of the session.
+            catchError(() => {
+              this.shipOptions.set([]);
+              this.shipSearchLoading.set(false);
+              this.loadError.set(
+                'Ship search is unavailable right now. Please wait a moment and try again.',
+              );
+              return EMPTY;
+            }),
+          );
         }),
       )
-      .subscribe({
-        next: (ships) => {
-          this.shipOptions.set(ships);
-          this.shipSearchLoading.set(false);
-        },
-        error: () => {
-          this.shipOptions.set([]);
-          this.shipSearchLoading.set(false);
-          this.loadError.set(
-            'Could not search ships on the backend. Is it running on the configured API URL?',
-          );
-        },
+      .subscribe((ships) => {
+        this.shipOptions.set(ships);
+        this.shipSearchLoading.set(false);
+        if (this.globals.portsData().length > 0) {
+          this.loadError.set(null);
+        }
       });
-    this.apiService.getPorts().subscribe({
-      next: (ports) => this.globals.portsData.set(ports),
-      error: () =>
-        this.loadError.set(
-          'Could not load ports from the backend. Is it running on the configured API URL?',
-        ),
-    });
+
+    this.loadPorts();
   }
 
   ngOnDestroy(): void {
     this.shipSearchSub?.unsubscribe();
+    this.portsSub?.unsubscribe();
+  }
+
+  /** Load ports, retrying with backoff to ride out backend cold starts. */
+  loadPorts(): void {
+    this.portsLoading.set(true);
+    this.loadError.set(null);
+    this.portsSub?.unsubscribe();
+    this.portsSub = this.apiService
+      .getPorts()
+      .pipe(
+        retry({
+          count: 4,
+          delay: (_error, retryCount) => timer(Math.min(1000 * 2 ** (retryCount - 1), 8000)),
+        }),
+      )
+      .subscribe({
+        next: (ports) => {
+          this.globals.portsData.set(ports);
+          this.portsLoading.set(false);
+          this.loadError.set(null);
+        },
+        error: () => {
+          this.portsLoading.set(false);
+          this.loadError.set(
+            'The port list could not be loaded. Please check your connection and try again.',
+          );
+        },
+      });
   }
 
   onSelectShip(ship: Ship | null): void {
@@ -111,7 +162,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.globals.estimate.set(null);
         this.globals.estimating.set(false);
         this.globals.estimateError.set(
-          'The estimate failed. Check the backend is running and try different ports.',
+          'The estimate could not be calculated. Please wait a moment, then try again — or choose different ports.',
         );
       },
     });

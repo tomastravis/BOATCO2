@@ -4,12 +4,13 @@
 
 <main>
   <div class="content">
-    <p>
+    <p class="intro">
       Estimate a ship voyage's CO₂ emissions from its route distance and the ship's
       annual-average emissions per nautical mile. Results are indicative only.
     </p>
 
     <app-dashboard></app-dashboard>
     <div id="map" class="leaflet-map"></div>
+    <p class="map-error" *ngIf="mapError()">{{ mapError() }}</p>
   </div>
 </main>

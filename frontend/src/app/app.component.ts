@@ -1,5 +1,5 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, OnInit, Inject, PLATFORM_ID, effect } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, afterNextRender, effect, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -14,17 +14,17 @@ import { SidebarComponent } from './sidebar/sidebar.component';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   AppName = 'BOATCO2';
+
+  /** Shown under the map only if Leaflet itself fails to load/initialise. */
+  mapError = signal<string | null>(null);
 
   private map: any; // Leaflet map, dynamically imported (browser only)
   private leaflet: any;
   private routeLayer: any;
 
-  constructor(
-    public globals: GlobalsService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-  ) {
+  constructor(public globals: GlobalsService) {
     // Redraw the route whenever a new estimate arrives.
     effect(() => {
       const estimate = this.globals.estimate();
@@ -32,30 +32,46 @@ export class AppComponent implements OnInit {
         this.drawRoute(estimate.route_geojson);
       }
     });
-  }
 
-  ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
+    // afterNextRender only runs in the browser, once the #map element is
+    // laid out, so Leaflet measures the container correctly (and the
+    // server-prerendered page never tries to initialise a map).
+    afterNextRender(() => {
       void this.initMap();
-    }
+    });
   }
 
   private async initMap(): Promise<void> {
-    this.leaflet = await import('leaflet');
-    const L = this.leaflet;
-    this.map = L.map('map', {
-      center: [20, 0],
-      zoom: 2,
-    });
+    try {
+      const leafletModule: any = await import('leaflet');
+      // Leaflet is a CommonJS/UMD package: the production bundle exposes it
+      // as the lazy chunk's default export only, so `leafletModule.map` is
+      // undefined and the map silently never initialised (blank panel, no
+      // zoom controls or attribution). Unwrap the default export.
+      this.leaflet = leafletModule.default ?? leafletModule;
+      const L = this.leaflet;
+      this.map = L.map('map', {
+        center: [20, 0],
+        zoom: 2,
+      });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '© OpenStreetMap contributors',
-    }).addTo(this.map);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap contributors',
+      }).addTo(this.map);
 
-    const estimate = this.globals.estimate();
-    if (estimate) {
-      this.drawRoute(estimate.route_geojson);
+      // Re-measure once hydration/layout has settled, in case the
+      // container size changed after initialisation.
+      requestAnimationFrame(() => this.map?.invalidateSize());
+
+      const estimate = this.globals.estimate();
+      if (estimate) {
+        this.drawRoute(estimate.route_geojson);
+      }
+    } catch {
+      this.mapError.set(
+        'The map could not be loaded. You can still run an estimate — the result will appear above.',
+      );
     }
   }
 

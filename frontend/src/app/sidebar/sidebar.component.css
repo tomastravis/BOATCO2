@@ -130,4 +130,24 @@
   
   .hint { font-size: 0.85rem; color: var(--gray-700); }
   .load-error { color: #b3001b; font-weight: 600; }
-  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .load-error p { color: #b3001b; margin: 0 0 0.5rem; }
+  .btn-retry {
+    background: white;
+    color: #b3001b;
+    border: 1px solid #b3001b;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Disabled state must stay readable: dark text on a solid pale
+     background, instead of white text on a faded gradient. */
+  .sidebar button.btn-submit:disabled {
+    background: #e2e5ea;
+    color: #3d4451;
+    cursor: not-allowed;
+  }
+  .sidebar button.btn-submit:disabled:hover {
+    background: #e2e5ea;
+  }
