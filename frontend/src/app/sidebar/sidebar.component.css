@@ -128,3 +128,6 @@
     background-color: var(--gray-200); /* Subtle background */
   }
   
+  .hint { font-size: 0.85rem; color: var(--gray-700); }
+  .load-error { color: #b3001b; font-weight: 600; }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }

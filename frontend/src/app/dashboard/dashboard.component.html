@@ -1,3 +1,45 @@
-<p>
-    dashboard works!
-</p>
+<section class="dashboard" aria-live="polite">
+  <p class="error" *ngIf="globals.estimateError()">{{ globals.estimateError() }}</p>
+
+  <ng-container *ngIf="globals.estimate() as estimate; else noEstimate">
+    <h2>
+      {{ estimate.origin.port }} → {{ estimate.destination.port }}
+    </h2>
+    <p class="ship-line">
+      {{ estimate.ship.name }} ({{ estimate.ship.ship_type }}, IMO {{ estimate.ship.imo }})
+    </p>
+
+    <dl class="results">
+      <div>
+        <dt>Route distance</dt>
+        <dd>≈ {{ estimate.distance_nm | number: '1.0-0' }} nautical miles</dd>
+      </div>
+      <div>
+        <dt>Estimated CO₂</dt>
+        <dd>
+          ≈ {{ estimate.co2_tonnes | number: '1.0-0' }} tonnes
+          <span class="range">
+            (indicative range {{ estimate.co2_tonnes_low | number: '1.0-0' }}–{{
+              estimate.co2_tonnes_high | number: '1.0-0'
+            }}
+            tonnes)
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Estimated fuel</dt>
+        <dd>≈ {{ estimate.fuel_tonnes | number: '1.0-0' }} tonnes</dd>
+      </div>
+    </dl>
+
+    <p class="method">{{ estimate.method }}</p>
+    <p class="vintage">{{ estimate.data_vintage }}.</p>
+  </ng-container>
+
+  <ng-template #noEstimate>
+    <p class="empty" *ngIf="!globals.estimateError()">
+      Select a ship, an origin port and a destination port, then choose
+      “Estimate CO₂” to see the route and an indicative emissions estimate.
+    </p>
+  </ng-template>
+</section>

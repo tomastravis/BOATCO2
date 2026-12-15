@@ -1,106 +1,93 @@
-import { Component, OnInit, inject, computed, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser, CommonModule } from '@angular/common';
-import { GlobalsService } from '../globals.service';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../services/api.service';
+import { NgSelectModule } from '@ng-select/ng-select';
+
+import { GlobalsService } from '../globals.service';
+import { ApiService, Port, Ship } from '../services/api.service';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, NgSelectModule, FormsModule], // Add CommonModule
+  imports: [CommonModule, NgSelectModule, FormsModule],
   templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.css'], // Fixed typo
-  providers: [ApiService]
+  styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent implements OnInit {
+  loadError = signal<string | null>(null);
+
+  /** Ports labelled "Name (CC)" for the dropdowns. */
+  portOptions = computed(() =>
+    this.globals.portsData().map((port) => ({
+      ...port,
+      label: port.country ? `${port.port} (${port.country})` : port.port,
+    })),
+  );
+
+  canEstimate = computed(
+    () =>
+      !!this.globals.selectedShip() &&
+      !!this.globals.originPort() &&
+      !!this.globals.destinationPort() &&
+      this.globals.originPort() !== this.globals.destinationPort() &&
+      !this.globals.estimating(),
+  );
+
   constructor(
     public globals: GlobalsService,
     private apiService: ApiService,
-    @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
-    // Fetch ships and ports data when the component initializes
-    this.fetchShipsData();
-    this.fetchPortsData();
+    this.apiService.getBoats().subscribe({
+      next: (ships) => this.globals.shipsData.set(ships),
+      error: () =>
+        this.loadError.set(
+          'Could not load ships from the backend. Is it running on the configured API URL?',
+        ),
+    });
+    this.apiService.getPorts().subscribe({
+      next: (ports) => this.globals.portsData.set(ports),
+      error: () =>
+        this.loadError.set(
+          'Could not load ports from the backend. Is it running on the configured API URL?',
+        ),
+    });
   }
 
-  // Computed property to filter ships based on input value
-  filteredShips = computed(() => {
-    const filter = this.globals.filterShipValue().toLowerCase();
-    return this.globals.shipsData().filter(ship =>
-      ship.name.toLowerCase().includes(filter) || ship.imo.toString().includes(filter)
-    );
-  });
+  onSelectShip(ship: Ship | null): void {
+    this.globals.selectedShip.set(ship);
+  }
 
-  // Computed property to filter ports based on input value
-  filteredPorts = computed(() => {
-    const filter = this.globals.filterPortValue().toLowerCase();
-    const filtered = this.globals.portsData().filter(port =>
-      port.port.toLowerCase().includes(filter) || port.country.toLowerCase().includes(filter)
-    );
+  onSelectOrigin(port: Port | null): void {
+    this.globals.originPort.set(port);
+  }
 
-    // Deduplicate ports
-    const uniquePorts = Array.from(new Map(filtered.map(port => [port.port, port])).values());
-    return uniquePorts;
-  });
+  onSelectDestination(port: Port | null): void {
+    this.globals.destinationPort.set(port);
+  }
 
-  // Fetch ships data from the API
-  fetchShipsData() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.apiService.getBoats().subscribe(response => {
-        this.globals.shipsData.set(response);
-      });
+  estimate(): void {
+    const ship = this.globals.selectedShip();
+    const origin = this.globals.originPort();
+    const destination = this.globals.destinationPort();
+    if (!ship || !origin || !destination) {
+      return;
     }
-  }
-
-  // Fetch ports data from the API
-  fetchPortsData() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.apiService.getPorts().subscribe(response => {
-        this.globals.portsData.set(response);
-      });
-    }
-  }
-
-  // Update the filter value for ships
-  onInputShip(event: Event) {
-    const value = (event.target as HTMLInputElement).value;
-    this.globals.filterShipValue.set(value);
-  }
-
-  // Update the filter value for ports
-  onInputPort(event: Event) {
-    const value = (event.target as HTMLInputElement).value;
-    this.globals.filterPortValue.set(value);
-  }
-
-  // Handle ship selection
-  onSelectShip(imo: string) {
-    const selectedShip = this.globals.shipsData().find(ship => ship.imo === imo);
-    if (selectedShip) {
-      this.globals.selectedShip.set({ name: selectedShip.name, imo: selectedShip.imo.toString() });
-      console.log(`Selected Ship: ${selectedShip.name} (IMO: ${selectedShip.imo})`);
-    }
-  }
-
-  // Handle port selection
-  onSelectPort(portName: string) {
-    const selectedPort = this.globals.portsData().find(port => port.port === portName);
-    if (selectedPort) {
-      this.globals.selectedPort.set({ port: selectedPort.port, country: selectedPort.country });
-      console.log(`Selected Port: ${selectedPort.port}, Country: ${selectedPort.country}`);
-    }
-  }
-
-  // Alias for shipsData from GlobalsService
-  get shipsData() {
-    return this.globals.shipsData();
-  }
-
-  // Alias for shipsData from GlobalsService
-  get selectedShip() {
-    return this.globals.selectedShip();
+    this.globals.estimating.set(true);
+    this.globals.estimateError.set(null);
+    this.apiService.estimateVoyage(ship, origin, destination).subscribe({
+      next: (estimate) => {
+        this.globals.estimate.set(estimate);
+        this.globals.estimating.set(false);
+      },
+      error: () => {
+        this.globals.estimate.set(null);
+        this.globals.estimating.set(false);
+        this.globals.estimateError.set(
+          'The estimate failed. Check the backend is running and try different ports.',
+        );
+      },
+    });
   }
 }
