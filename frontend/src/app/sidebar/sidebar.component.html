@@ -2,14 +2,19 @@
   <aside class="sidebar">
     <h2>Route Details</h2>
 
-    <p class="load-error" *ngIf="loadError()">{{ loadError() }}</p>
+    <div class="load-error" *ngIf="loadError()" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn-retry" *ngIf="!portsLoading() && globals.portsData().length === 0" (click)="loadPorts()">
+        Try again
+      </button>
+    </div>
 
     <label for="shipSelect">Ship</label>
     <ng-select
       id="shipSelect"
       [items]="shipOptions()"
       bindLabel="name"
-      placeholder="Type at least 2 letters to search ships"
+      placeholder="Search ships (2+ letters)"
       [typeahead]="shipTypeahead$"
       [minTermLength]="2"
       [loading]="shipSearchLoading()"
@@ -32,7 +37,9 @@
       id="originSelect"
       [items]="portOptions()"
       bindLabel="label"
-      placeholder="Select origin port"
+      [placeholder]="portsLoading() ? 'Loading ports…' : 'Select origin port'"
+      [loading]="portsLoading()"
+      [disabled]="portsLoading()"
       [ngModel]="globals.originPort()"
       (ngModelChange)="onSelectOrigin($event)"
       [notFoundText]="'No ports found'"
@@ -43,7 +50,9 @@
       id="destinationSelect"
       [items]="portOptions()"
       bindLabel="label"
-      placeholder="Select destination port"
+      [placeholder]="portsLoading() ? 'Loading ports…' : 'Select destination port'"
+      [loading]="portsLoading()"
+      [disabled]="portsLoading()"
       [ngModel]="globals.destinationPort()"
       (ngModelChange)="onSelectDestination($event)"
       [notFoundText]="'No ports found'"

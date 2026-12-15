@@ -8,13 +8,28 @@ main {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-width: 900px;
+  /* Use more of a wide screen instead of leaving the right-hand side
+     empty, while still capping the line length on very wide displays. */
+  max-width: 1400px;
+}
+
+.intro {
+  max-width: 90ch;
 }
 
 #map {
   width: 100%;
   height: 500px;
+  /* Grow a little on tall/wide screens, but never dominate the page. */
+  height: min(65vh, 640px);
+  min-height: 360px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  background: #e8eef2; /* visible panel while tiles load */
+}
+
+.map-error {
+  color: #b3001b;
+  font-weight: 600;
 }
 
 @media screen and (max-width: 800px) {
