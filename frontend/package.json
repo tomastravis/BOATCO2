@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:BOATCO2": "node dist/boatco2/server/server.mjs"
+    "serve:ssr:BOATCO2": "node dist/BOATCO2/server/server.mjs"
   },
   "private": true,
   "dependencies": {
@@ -51,6 +51,9 @@
   "overrides": {
     "vite": {
       "rollup": "npm:@rollup/wasm-node"
-    }
+    },
+    "cross-spawn": "^7.0.6",
+    "webpack-dev-middleware": "^7.4.3",
+    "tar": "^7.5.7"
   }
 }

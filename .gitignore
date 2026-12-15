@@ -75,3 +75,11 @@ share/python-wheels/
 MANIFEST
 
 .devcontainer/
+# Local environments
+.venv/
+venv/
+.env
+
+# Frontend build output
+frontend/dist/
+frontend/.angular/
