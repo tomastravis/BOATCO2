@@ -78,7 +78,7 @@ export class AppComponent {
       }
     });
 
-    // Swap the basemap when the theme changes (Positron <-> Dark Matter).
+    // Swap the basemap styling when the theme changes (dark tile filter).
     effect(() => {
       const theme = this.theme.theme();
       if (this.map && this.leaflet) {
@@ -150,24 +150,29 @@ export class AppComponent {
     }
   }
 
-  /** CARTO Positron (light) / Dark Matter (dark) over OpenStreetMap data. */
+  /**
+   * OpenStreetMap standard tiles (key-free). CARTO basemaps were dropped
+   * 16 Dec 2026: they now serve "API KEY REQUIRED" placeholder tiles.
+   * Dark mode is a CSS filter on the tile pane only (see app.component.css),
+   * so the route/markers keep their colours.
+   */
   private setBasemap(theme: 'light' | 'dark'): void {
     const L = this.leaflet;
-    const style = theme === 'dark' ? 'dark_all' : 'light_all';
-    const layer = L.tileLayer(
-      `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`,
-      {
-        maxZoom: 20,
-        subdomains: 'abcd',
-        attribution:
-          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-          '© <a href="https://carto.com/attributions">CARTO</a>',
-      },
-    );
-    layer.addTo(this.map);
-    layer.bringToBack();
-    this.tileLayer?.remove();
-    this.tileLayer = layer;
+    if (!this.tileLayer) {
+      this.tileLayer = L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          maxZoom: 19,
+          attribution:
+            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        },
+      );
+      this.tileLayer.addTo(this.map);
+      this.tileLayer.bringToBack();
+    }
+    this.map
+      ?.getContainer()
+      .classList.toggle('map-dark-tiles', theme === 'dark');
   }
 
   private drawRoute(estimate: VoyageEstimate): void {

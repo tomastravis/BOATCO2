@@ -20,6 +20,7 @@ import time
 
 from app.services.corridors import KIEL_CORRIDOR, apply_corridors
 from app.services.landmask import (densify, haversine_nm, repair_route,
+                                   shortcut_approach_legs,
                                    unwrap_longitudes)
 
 logger = logging.getLogger(__name__)
@@ -145,6 +146,7 @@ def _compute_route(origin, destination, restrictions, include_ports,
     except Exception:
         logger.exception("Land-avoidance repair failed; using raw route")
         repaired = 0
+    coords = shortcut_approach_legs(coords)
     coords, corridors = apply_corridors(coords)
     coords = densify(coords)
     return route, coords, repaired, corridors

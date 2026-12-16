@@ -186,6 +186,55 @@ def _grid_detour(a, b):
     return _shortcut(points)
 
 
+def shortcut_approach_legs(coords, end_nm=150.0):
+    """String-pull the first/last ``end_nm`` of a route over water.
+
+    The network's port-approach legs zigzag between coarse nodes (and
+    sometimes backtrack), inflating distance by ~1-2% on short/coastal
+    routes (benchmark 16 Dec 2026). Greedily dropping approach
+    waypoints while the straight line stays over water removes that
+    artefact. Mid-route ocean legs are left alone: their waypoints
+    follow traffic lanes, and cutting them would understate distance.
+    Canal centrelines are spliced in afterwards, so they are not
+    shortcut away here.
+    """
+    if len(coords) <= 2:
+        return coords
+    cum = [0.0]
+    for a, b in zip(coords, coords[1:]):
+        cum.append(cum[-1] + haversine_nm(a, b))
+    total = cum[-1]
+    if total <= 2 * end_nm:
+        return _shortcut_anchored(coords)
+    head_end = max(i for i, c in enumerate(cum) if c <= end_nm)
+    tail_start = min(i for i, c in enumerate(cum) if c >= total - end_nm)
+    if head_end >= tail_start:
+        return _shortcut_anchored(coords)
+    return (_shortcut_anchored(coords[:head_end + 1])
+            + coords[head_end + 1:tail_start]
+            + _shortcut_anchored(coords[tail_start:]))
+
+
+def _shortcut_anchored(coords):
+    """_shortcut, but never drop/skip past a point inside a canal box.
+
+    Canal transits are exempt from the land check, so an unanchored
+    shortcut would draw one straight line through e.g. Corinth and
+    the corridor splice would never trigger.
+    """
+    anchors = [i for i, (lon, lat) in enumerate(coords)
+               if _in_canal(lon, lat)]
+    if not anchors:
+        return _shortcut(coords)
+    out = []
+    start = 0
+    for anchor in anchors + [len(coords) - 1]:
+        if anchor > start:
+            out.extend(_shortcut(coords[start:anchor + 1])[bool(out):])
+            start = anchor
+    return out
+
+
 def _shortcut(points):
     """Greedily drop waypoints while the straight line stays over water."""
     if len(points) <= 2:
