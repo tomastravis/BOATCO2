@@ -8,7 +8,9 @@ from pydantic import BaseModel, Field
 
 from app.services.data import boats_by_imo, load_boats, load_ports
 from app.services.emissions import estimate_voyage
-from app.services.searoutes import calculate_maritime_route
+from app.services.inland import port_inland_status
+from app.services.searoutes import (calculate_combined_route,
+                                     calculate_maritime_route)
 
 logger = logging.getLogger(__name__)
 
@@ -89,8 +91,18 @@ async def search_boats(
 
 @api_port_list.get("/get_ports")
 async def get_ports() -> list:
-    """All ports with usable coordinates (lat/lon as numbers)."""
-    return load_ports()
+    """All ports with usable coordinates (lat/lon as numbers).
+
+    Inland (river/lake) ports carry inland/inland_supported flags so
+    the UI can label them instead of silently drawing over land.
+    """
+    ports = []
+    for port in load_ports():
+        inland, supported = port_inland_status(
+            port["port"], port["country"], port["lon"], port["lat"])
+        ports.append({**port, "inland": inland,
+                      "inland_supported": supported})
+    return ports
 
 
 @api_route_calc.post("/calculate_route", response_model=RouteResponse)
@@ -128,15 +140,31 @@ async def estimate_voyage_endpoint(request: VoyageRequest):
     if boat is None:
         raise HTTPException(status_code=404, detail=f"Unknown ship IMO: {request.imo}")
 
-    result = calculate_maritime_route(
+    origin_inland, origin_supported = port_inland_status(
+        request.origin.port, request.origin.country,
+        request.origin.lon, request.origin.lat)
+    dest_inland, dest_supported = port_inland_status(
+        request.destination.port, request.destination.country,
+        request.destination.lon, request.destination.lat)
+    result = calculate_combined_route(
         origin=(request.origin.lon, request.origin.lat),
         destination=(request.destination.lon, request.destination.lat),
-        units="naut",
-        speed_knot=request.speed_knot or 15,
+        origin_inland=origin_supported,
+        dest_inland=dest_supported,
     )
     if result is None:
         raise HTTPException(status_code=400, detail="Route calculation failed.")
 
+    routing_notes = list(result.get("routing_notes", []))
+    for port, inland, supported in (
+            (request.origin, origin_inland, origin_supported),
+            (request.destination, dest_inland, dest_supported)):
+        if inland and not supported:
+            routing_notes.append(
+                f"{port.port} is an inland (river/lake) port and its "
+                "inland leg is not yet covered by a navigable-waterway "
+                "graph, so that leg is approximated schematically and "
+                "may not follow the waterway.")
     estimate = estimate_voyage(
         distance_nm=result["distance"],
         fuel_kg_per_nm=boat["fuel_kg_per_nm"],
@@ -147,5 +175,6 @@ async def estimate_voyage_endpoint(request: VoyageRequest):
         "origin": request.origin.model_dump(),
         "destination": request.destination.model_dump(),
         "route_geojson": result["route_geojson"],
+        "routing_notes": routing_notes,
         **estimate,
     }

@@ -32,6 +32,7 @@
       </div>
     </dl>
 
+    <p class="method" *ngFor="let note of estimate.routing_notes ?? []">{{ note }}</p>
     <p class="method">{{ estimate.method }}</p>
     <p class="vintage">{{ estimate.data_vintage }}.</p>
   </ng-container>

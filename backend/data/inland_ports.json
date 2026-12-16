@@ -1,0 +1,417 @@
+[
+ {
+  "port": "Chicago",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Duluth",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Milwaukee",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Detroit",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Toledo",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Cleveland",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Buffalo",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Toronto",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Hamilton",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Thunder Bay",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Sault Ste. Marie",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Green Bay",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Escanaba",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Marquette",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Charlevoix",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Monroe",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Bay City",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Sandusky",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Lorain",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Ashtabula",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Conneaut",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Erie",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Goderich",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Oshawa",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Clarkson",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Port Weller",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Cheboygan",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Port Huron",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Sarnia",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Ogdensburg",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Valleyfield",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Contrecoeur",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Sorel",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Trois-Rivieres",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Montreal",
+  "country": "CA",
+  "supported": true
+ },
+ {
+  "port": "Duisburg",
+  "country": "DE",
+  "supported": true
+ },
+ {
+  "port": "Uerdingen",
+  "country": "DE",
+  "supported": true
+ },
+ {
+  "port": "Basel",
+  "country": "CH",
+  "supported": true
+ },
+ {
+  "port": "Galati",
+  "country": "RO",
+  "supported": true
+ },
+ {
+  "port": "Reni",
+  "country": "UA",
+  "supported": true
+ },
+ {
+  "port": "Ismajil",
+  "country": "UA",
+  "supported": true
+ },
+ {
+  "port": "Sulina",
+  "country": "RO",
+  "supported": true
+ },
+ {
+  "port": "Tulcea",
+  "country": "RO",
+  "supported": true
+ },
+ {
+  "port": "Rouen",
+  "country": "FR",
+  "supported": true
+ },
+ {
+  "port": "Sevilla",
+  "country": "ES",
+  "supported": true
+ },
+ {
+  "port": "London",
+  "country": "GB",
+  "supported": false
+ },
+ {
+  "port": "Bremen",
+  "country": "DE",
+  "supported": true
+ },
+ {
+  "port": "Rendsburg",
+  "country": "DE",
+  "supported": true
+ },
+ {
+  "port": "Nieuwegein",
+  "country": "NL",
+  "supported": true
+ },
+ {
+  "port": "Werkendam",
+  "country": "NL",
+  "supported": true
+ },
+ {
+  "port": "Moerdijk",
+  "country": "NL",
+  "supported": true
+ },
+ {
+  "port": "Kristinehamn",
+  "country": "SE",
+  "supported": false
+ },
+ {
+  "port": "Lidkoping",
+  "country": "SE",
+  "supported": false
+ },
+ {
+  "port": "Vasteras",
+  "country": "SE",
+  "supported": false
+ },
+ {
+  "port": "San Lorenzo",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Rosario",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Arroyo Seco",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "San Nicolas de Los Arroyos",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Zarate",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Campana",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Diamante",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Villa Constitucion",
+  "country": "AR",
+  "supported": false
+ },
+ {
+  "port": "Manaus",
+  "country": "BR",
+  "supported": false
+ },
+ {
+  "port": "Puerto Ordaz",
+  "country": "VE",
+  "supported": false
+ },
+ {
+  "port": "Nanjing",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Zhenjiang",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Anqing",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Jingzhou",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Yizheng",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Sanshui",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Gaoming",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Chencun",
+  "country": "CN",
+  "supported": false
+ },
+ {
+  "port": "Baton Rouge",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Portland Oregon",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Kalama",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Longview",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Albany",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "West Sacramento",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Lake Charles",
+  "country": "US",
+  "supported": true
+ },
+ {
+  "port": "Kolkata",
+  "country": "IN",
+  "supported": false
+ },
+ {
+  "port": "Samarinda",
+  "country": "ID",
+  "supported": false
+ },
+ {
+  "port": "Rostov-on-Don",
+  "country": "RU",
+  "supported": false
+ },
+ {
+  "port": "Turkmenbashi",
+  "country": "TM",
+  "supported": false
+ }
+]

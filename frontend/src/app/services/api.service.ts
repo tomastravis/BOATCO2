@@ -18,6 +18,10 @@ export interface Port {
   locode: string;
   lat: number;
   lon: number;
+  /** River/lake (inland) port, reached via an inland waterway leg. */
+  inland?: boolean;
+  /** False when no navigable inland graph covers this port yet. */
+  inland_supported?: boolean;
 }
 
 export interface VoyageEstimate {
@@ -38,6 +42,8 @@ export interface VoyageEstimate {
   co2_tonnes_high: number;
   method: string;
   data_vintage: string;
+  /** Inland-waterway / ship-access caveats for this route, if any. */
+  routing_notes?: string[];
 }
 
 @Injectable({
