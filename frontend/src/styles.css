@@ -339,3 +339,17 @@ ul {
   .bc-pin::after, .bc-skel::after, .bc-route-flow { animation: none !important; }
   .bc-pin::after { opacity: 0; }
 }
+
+/* BOATCO2 logo easter egg (global: component CSS budget) */
+.egg-active img{animation:egg-bob .55s ease-in-out 3}
+.egg-ripples i{position:absolute;inset:1px;border:2px solid currentColor;border-radius:50%;opacity:0;pointer-events:none;animation:egg-ripple 1.15s ease-out forwards}
+.egg-ripples i:nth-child(2){animation-delay:.18s}.egg-ripples i:nth-child(3){animation-delay:.36s}
+.egg-boat{position:absolute;left:50%;bottom:34px;width:58px;pointer-events:none;transform:translateX(-50%);animation:egg-sail 2.1s ease-in-out forwards;filter:drop-shadow(0 3px 5px rgb(0 0 0/.22))}
+.egg-boat svg{display:block;width:100%;height:auto;overflow:visible}
+.egg-message{position:absolute;left:48px;top:-8px;z-index:2;padding:.28rem .55rem;border-radius:999px;background:var(--text,#123);color:var(--surface,#fff);font-size:.78rem;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;animation:egg-pop 2.1s ease forwards}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@keyframes egg-bob{0%,100%{transform:none}35%{transform:translateY(-4px) rotate(-5deg)}70%{transform:translateY(2px) rotate(4deg)}}
+@keyframes egg-ripple{0%{opacity:.75;transform:scale(.82)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes egg-sail{0%{opacity:0;transform:translate(-85%,10px) rotate(-5deg)}18%{opacity:1}55%{transform:translate(-45%,-5px) rotate(3deg)}100%{opacity:0;transform:translate(5%,-14px) rotate(-2deg)}}
+@keyframes egg-pop{0%{opacity:0;transform:translateY(5px) scale(.85)}15%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.egg-active img,.egg-ripples i,.egg-boat,.egg-message{animation:none}.egg-ripples{display:none}.egg-boat{opacity:1;transform:translateX(-50%)}.egg-message{opacity:1}}
