@@ -22,14 +22,14 @@ UNCERTAINTY_HIGH_FACTOR = 1.4
 METHOD_NOTE = (
     "Estimate only: route distance (nautical miles, schematic "
     "sea/inland-waterway route) multiplied by this ship's annual-average "
-    "CO2 per nautical mile from the EU MRV 2022 reporting year "
+    "CO2 per nautical mile from the EU MRV 2024 reporting year "
     "(see DATA.md). It does not account "
     "for speed, load, weather or currents on a specific voyage, so treat it "
     "as an order-of-magnitude comparison, not a measurement. The range shown "
     "is an indicative uncertainty band, not a confidence interval."
 )
 
-DATA_VINTAGE = "Ship emission factors: annual averages, EU MRV 2022 reporting year"
+DATA_VINTAGE = "Ship emission factors: annual averages, EU MRV 2024 reporting year"
 
 
 def estimate_voyage(distance_nm, fuel_kg_per_nm, co2_kg_per_nm):

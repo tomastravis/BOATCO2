@@ -8,36 +8,33 @@ presents these numbers as more precise or more current than they are.
 *Inference* = a reasoned conclusion from evidence, not confirmed. *Unknown* =
 not recorded anywhere we have found.
 
-## `boat_co2_data_list.csv` — ships (11,614 rows) — evidenced
+## `boat_co2_data_list.csv` — ships (12,958 rows) — EU MRV 2024
 
 Columns: `imo`, `name`, `ship_type`, `fuel_kg_per_nm_consumption`,
 `c02_kg_per_nm_emissions` (note the `c02` spelling with a zero — kept for now
 to avoid breaking anything that reads it).
 
-- Ship-type labels ("Ro-pax ship", "Container/ro-ro cargo ship",
-  "Refrigerated cargo carrier", …) are the EU MRV / THETIS-MRV categories, and
-  the two indicator columns match the MRV-style indicators "annual average
-  fuel consumption per distance [kg/n mile]" and "annual average CO₂
-  emissions per distance [kg CO₂/n mile]". — *evidenced*
-- A public OECD/ITF AIS project notebook contains the same ships in the same
-  order (IMO 5383304 ASTORIA, 6417097 MARCO POLO, 6511128 RED STAR 1, …) with
-  the same indicator columns, built from AIS input tables for 2019/2020 merged
-  with ship-registry data:
-  https://gitlab.algobank.oecd.org/Yuri.KIM/ais/-/blob/a79384aa7713ac6eea8f8e02413d2b7866956699/guideline/Guideline-monthly21.ipynb
-  — *evidenced*
-- **Evidenced (16 Dec 2026):** Tomas uploaded the original dissertation
-  material. Every one of the 11,614 rows here appears, with identical
-  fuel/CO₂ values, in his `MRV_extract.csv` (12,255 ships), alongside the
-  official workbook "EU MRV Publication of information 2022 v52"
-  (24/08/2023). So this is the **EU MRV 2022 reporting-year** per-ship
-  data (EMSA THETIS-MRV publication), filtered to ships with usable
-  per-distance values. The raw uploaded files are **not** committed to
-  this repo; reuse licence for derived publication still to confirm
-  with EMSA/teacher (see checklist).
-- Accuracy limits (*evidenced* by the indicator definition): kg/nm is an
-  annual average over all voyages, speeds, loads and weather. It is not a
-  per-voyage measurement, and the fleet has changed since the data was
-  compiled.
+- **Source:** EMSA THETIS-MRV, "EU MRV Publication of information",
+  2024 reporting year, version 258 (generated 15 Dec 2026), "2024 Full ERs"
+  sheet, downloaded 16 Dec 2026 from
+  https://mrv.emsa.europa.eu/#public/emission-report
+- **Licence/reuse:** Regulation (EU) 2015/757 Article 21 requires the
+  Commission to make per-ship emissions information publicly available.
+  EMSA's site disclaimer states: "Reproduction is authorised, provided the
+  source is acknowledged, save where otherwise stated"
+  (http://www.emsa.europa.eu/disclaimer.html). No contrary restriction was
+  found on the THETIS-MRV public pages. Attribution: Source: EMSA
+  THETIS-MRV, EU MRV public emission reports 2024. © European Union.
+  Derived/filtered by BOATCO2; not endorsed by EMSA or the Commission.
+- **Processing:** full-reporting-period reports only; kept ships with
+  positive reported "Fuel consumption per distance [kg/n mile]" and
+  "CO₂ emissions per distance [kg CO₂/n mile]" (≤5,000), deduplicated by
+  IMO. 12,958 of 14,189 full reports kept. Raw workbook not committed;
+  reproduce by downloading the version above.
+- Previous vintage was EU MRV 2022 (11,614 ships, from Tomas's dissertation
+  extract). Ships that stopped reporting to EU MRV (e.g. ASTORIA) drop out.
+- Accuracy limits: kg/nm is an annual average over EEA-touching voyages,
+  speeds, loads and weather. It is not a per-voyage measurement.
 
 ## `ports_data.csv` — ports (1,466 rows) — evidenced
 

@@ -44,7 +44,7 @@ class ColdStartTests(unittest.TestCase):
             assert body["searoute_import_seconds"] is None, body
             assert client.get(
                 "/api/search_boats",
-                params={"q": "astoria"}).status_code == 200
+                params={"q": "galeotta"}).status_code == 200
             assert client.get("/api/get_ports").status_code == 200
             assert "searoute" not in sys.modules, \\
                 "health/search/ports imported searoute"
