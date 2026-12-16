@@ -91,6 +91,16 @@
 }
 :host ::ng-deep .ng-select .ng-placeholder,
 :host ::ng-deep .ng-select .ng-arrow-wrapper .ng-arrow { color: var(--muted); }
+/* ng-select's default theme (which hides the placeholder once a value is
+   selected) is not imported, so do it here: selected value replaces the
+   placeholder instead of concatenating with it. */
+:host ::ng-deep .ng-select .ng-has-value .ng-placeholder { display: none; }
+:host ::ng-deep .ng-select .ng-value-container { min-width: 0; }
+:host ::ng-deep .ng-select .ng-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 :host ::ng-deep .ng-select input { color: var(--text); }
 :host ::ng-deep .ng-dropdown-panel {
   background-color: var(--surface);
