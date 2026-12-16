@@ -35,6 +35,66 @@ INLAND_PORTS_FILE = (Path(__file__).resolve().parents[2] / "data"
 # graph; it stays labelled inland-but-unsupported in the UI.
 MAX_SNAP_NM = 15.0  # ~28 km
 
+# Denser centrelines for the hand-curated corridors baked into the
+# graph file (St Lawrence, Guadalquivir). Their coarse node spacing
+# drew straight legs over land (e.g. Montreal -> Sorel cut across
+# Longueuil/Boucherville/Varennes, Tomas screenshot 17 Dec 2026).
+# Keyed by the coarse edge's endpoints; applied at load so no graph
+# rebuild is needed. tools/build_inland_graph.py carries the same
+# waypoints for future rebuilds. Factual river-centreline points.
+_EDGE_REFINEMENTS = {
+    # St Lawrence, Montreal -> Quebec City (downstream)
+    ((-73.51, 45.55), (-73.28, 45.83)): [
+        (-73.51, 45.55), (-73.48, 45.58), (-73.45, 45.62),
+        (-73.43, 45.66), (-73.40, 45.71), (-73.36, 45.76),
+        (-73.30, 45.81), (-73.28, 45.83)],
+    ((-73.28, 45.83), (-73.12, 46.05)): [
+        (-73.28, 45.83), (-73.24, 45.88), (-73.18, 45.96),
+        (-73.12, 46.05)],
+    ((-73.12, 46.05), (-72.54, 46.34)): [  # Lac Saint-Pierre channel
+        (-73.12, 46.05), (-72.95, 46.12), (-72.75, 46.20),
+        (-72.54, 46.34)],
+    ((-72.54, 46.34), (-71.85, 46.65)): [
+        (-72.54, 46.34), (-72.25, 46.50), (-71.95, 46.62),
+        (-71.85, 46.65)],
+    ((-71.85, 46.65), (-71.20, 46.81)): [
+        (-71.85, 46.65), (-71.55, 46.72), (-71.35, 46.78),
+        (-71.20, 46.81)],
+    # St Lawrence, Montreal -> Lake Ontario (upstream / Seaway)
+    ((-73.51, 45.55), (-73.85, 45.42)): [
+        (-73.51, 45.55), (-73.67, 45.43), (-73.85, 45.42)],
+    ((-74.09, 45.22), (-74.65, 45.02)): [
+        (-74.09, 45.22), (-74.40, 45.10), (-74.65, 45.02)],
+    ((-74.65, 45.02), (-75.15, 44.85)): [
+        (-74.65, 45.02), (-74.85, 44.98), (-75.15, 44.85)],
+    ((-75.15, 44.85), (-75.63, 44.59)): [
+        (-75.15, 44.85), (-75.49, 44.69), (-75.63, 44.59)],
+    # Guadalquivir, Sanlucar -> Sevilla
+    ((-6.35, 36.78), (-6.30, 36.95)): [
+        (-6.35, 36.78), (-6.34, 36.81), (-6.32, 36.88),
+        (-6.30, 36.95)],
+    ((-6.30, 36.95), (-6.22, 37.05)): [
+        (-6.30, 36.95), (-6.28, 36.97), (-6.20, 37.03),
+        (-6.22, 37.05)],
+    ((-6.22, 37.05), (-6.15, 37.15)): [
+        (-6.22, 37.05), (-6.13, 37.10), (-6.15, 37.15)],
+    ((-6.15, 37.15), (-6.08, 37.22)): [
+        (-6.15, 37.15), (-6.05, 37.20), (-6.08, 37.22)],
+    ((-6.08, 37.22), (-6.02, 37.28)): [
+        (-6.08, 37.22), (-6.02, 37.30), (-6.02, 37.28)],
+}
+
+
+def _refine_polyline(pts):
+    key = (pts[0], pts[-1])
+    refined = _EDGE_REFINEMENTS.get(key)
+    if refined:
+        return list(refined)
+    refined = _EDGE_REFINEMENTS.get((key[1], key[0]))
+    if refined:
+        return refined[::-1]
+    return pts
+
 
 @lru_cache(maxsize=1)
 def _graph():
@@ -46,7 +106,7 @@ def _graph():
     nodes = [tuple(n) for n in data["nodes"]]
     adjacency = [[] for _ in nodes]
     for i, j, polyline in data["edges"]:
-        pts = [tuple(p) for p in polyline]
+        pts = _refine_polyline([tuple(p) for p in polyline])
         weight = sum(haversine_nm(a, b) for a, b in zip(pts, pts[1:]))
         adjacency[i].append((j, weight, pts))
         adjacency[j].append((i, weight, pts[::-1]))

@@ -27,6 +27,22 @@ def test_atlantic_to_buffalo_via_seaway():
     assert 4500 < result["distance"] < 6500
 
 
+def test_montreal_leg_follows_st_lawrence():
+    # Regression (Tomas screenshot 17 Dec 2026): Montreal -> Quebec leg
+    # was one straight segment over Longueuil/Boucherville/Varennes.
+    from app.services.inland import inland_legs_to_gateways
+    from app.services.landmask import haversine_nm
+    options = inland_legs_to_gateways(-73.51, 45.55)
+    quebec = [o for o in options if o[0] == (-71.2, 46.81)][0]
+    coords = quebec[1]
+    assert len(coords) >= 15
+    longest = max(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
+    assert longest < 25  # no coarse straight crossover leg
+    # Waypoints stay near the river channel east of Montreal.
+    assert any(abs(lon + 73.43) < 0.05 and abs(lat - 45.66) < 0.05
+               for lon, lat in coords)
+
+
 def test_algeciras_sevilla_via_guadalquivir():
     result = calculate_combined_route(ALGECIRAS, SEVILLA, False, True)
     assert 100 < result["distance"] < 200
