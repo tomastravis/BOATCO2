@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
     from app.services.landmask import (CANAL_BOXES, haversine_nm, is_land,
                                        segment_crosses_land,
+                                       shortcut_approach_legs,
                                        unwrap_longitudes)
     from app.services.searoutes import calculate_maritime_route
 except ImportError as exc:  # pragma: no cover
@@ -53,6 +54,15 @@ class LandMaskTests(unittest.TestCase):
 
     def test_segment_crossing_malay_peninsula(self):
         self.assertTrue(segment_crosses_land((100.6, 3.2), (104.5, 1.3)))
+
+    def test_shortcut_approach_legs_drops_zigzag_over_water(self):
+        # Backtracking approach leg in open water collapses.
+        coords = [(-5.43, 36.14), (-5.41, 36.17), (-5.35, 35.97),
+                  (-5.75, 35.95), (-6.5, 36.0)]
+        out = shortcut_approach_legs(coords)
+        self.assertEqual(out[0], coords[0])
+        self.assertEqual(out[-1], coords[-1])
+        self.assertLess(len(out), len(coords))
 
     def test_unwrap_longitudes(self):
         coords = unwrap_longitudes([(170.0, 50.0), (-175.0, 51.0), (-160.0, 50.0)])
@@ -130,6 +140,27 @@ class RouteTests(unittest.TestCase):
         result, _ = self.route((-74.0, 40.7), (-118.25, 33.75))
         self.assertIn("Panama Canal",
                       result["route_geojson"].properties["corridors_applied"])
+
+    def test_port_approach_legs_not_inflated(self):
+        # Benchmark 16 Dec 2026: approach zigzags made distances run
+        # +0.1% to +2.4% long vs free planners/tables (Algeciras->
+        # Rotterdam 1,392-1,398 nm; Rotterdam->Hong Kong 9,833-9,838;
+        # Hamburg->Gdansk via Kiel 437-446). Approach shortcutting
+        # should land near those figures without going under them by
+        # more than planner-to-planner noise (~1%).
+        result, coords = self.route((-5.43, 36.14), (4.49, 51.9))
+        self.assertLess(result["distance"], 1410)
+        self.assertGreater(result["distance"], 1380)
+        self.assertLess(land_nm(coords), 5)
+        result, coords = self.route((4.49, 51.9), (114.17, 22.31))
+        self.assertLess(result["distance"], 9860)
+        self.assertGreater(result["distance"], 9750)
+        self.assertLess(land_nm(coords), 5)
+        result, _ = self.route((9.96, 53.51), (18.68, 54.38))
+        self.assertIn("Kiel Canal",
+                      result["route_geojson"].properties["corridors_applied"])
+        self.assertLess(result["distance"], 470)
+        self.assertGreater(result["distance"], 430)
 
     def test_true_port_coordinates_kept(self):
         _, coords = self.route((-5.43, 36.14), (4.49, 51.9))

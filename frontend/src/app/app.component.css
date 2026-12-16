@@ -38,6 +38,11 @@ main {
   scroll-margin-top: calc(var(--header-height) + 12px);
 }
 
+/* Dark mode: invert OSM tiles only; route/marker panes are unaffected. */
+#map.map-dark-tiles .leaflet-tile-pane {
+  filter: invert(90%) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
 #map {
   position: relative;
   z-index: 0; /* keep Leaflet panes/controls below header + dropdowns */
