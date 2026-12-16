@@ -1,6 +1,6 @@
 <app-header></app-header>
 
-<div class="layout">
+<div class="layout" [hidden]="globals.view() !== 'dashboard'">
   <app-sidebar></app-sidebar>
 
   <main>
@@ -16,3 +16,5 @@
     </div>
   </main>
 </div>
+
+<app-pages *ngIf="globals.view() !== 'dashboard'"></app-pages>

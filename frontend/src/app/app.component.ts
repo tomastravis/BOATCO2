@@ -5,12 +5,13 @@ import { RouterOutlet } from '@angular/router';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { GlobalsService } from './globals.service';
 import { HeaderComponent } from './header/header.component';
+import { PagesComponent } from './pages/pages.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, DashboardComponent, CommonModule, HeaderComponent, SidebarComponent],
+  imports: [RouterOutlet, DashboardComponent, CommonModule, HeaderComponent, SidebarComponent, PagesComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
@@ -30,6 +31,13 @@ export class AppComponent {
       const estimate = this.globals.estimate();
       if (estimate && this.map && this.leaflet) {
         this.drawRoute(estimate.route_geojson);
+      }
+    });
+
+    // Leaflet needs a re-measure after being hidden on other pages.
+    effect(() => {
+      if (this.globals.view() === 'dashboard' && this.map) {
+        requestAnimationFrame(() => this.map?.invalidateSize());
       }
     });
 
