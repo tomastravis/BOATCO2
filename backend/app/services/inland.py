@@ -1,0 +1,204 @@
+"""Inland waterway (river/lake) routing beside the sea network.
+
+Graph data (backend/data/inland_graph.json.gz.b85) is built offline by
+tools/build_inland_graph.py from licence-clean navigable networks:
+EURIS Inland Fairway Graph (Europe, CC BY 4.0) and USACE/BTS National
+Waterway Network (USA/Great Lakes, unrestricted US federal data).
+See DATA.md for attribution. The file is loaded lazily, only when a
+route involves an inland port, so sea-only routes and cold start pay
+nothing.
+
+Format: {"nodes": [[lon, lat], ...],
+         "edges": [[i, j, [[lon, lat], ...]], ...],   # polyline i -> j
+         "gateways": [node_index, ...]}                # sea connections
+Edge weight is the haversine length of its polyline. Plain Dijkstra;
+no ship-size blocking (MRV data has no dimensions) — access caveats
+are surfaced as routing notes by the caller.
+"""
+
+import base64
+import gzip
+import heapq
+import json
+import math
+from functools import lru_cache
+from pathlib import Path
+
+from app.services.landmask import haversine_nm
+
+GRAPH_FILE = (Path(__file__).resolve().parents[2] / "data"
+              / "inland_graph.json.gz.b85")
+INLAND_PORTS_FILE = (Path(__file__).resolve().parents[2] / "data"
+                     / "inland_ports.json")
+
+# A port further than this from every inland node is not served by the
+# graph; it stays labelled inland-but-unsupported in the UI.
+MAX_SNAP_NM = 15.0  # ~28 km
+
+
+@lru_cache(maxsize=1)
+def _graph():
+    if not GRAPH_FILE.exists():
+        return None
+    raw = gzip.decompress(base64.b85decode(
+        "".join(GRAPH_FILE.read_text(encoding="ascii").split())))
+    data = json.loads(raw)
+    nodes = [tuple(n) for n in data["nodes"]]
+    adjacency = [[] for _ in nodes]
+    for i, j, polyline in data["edges"]:
+        pts = [tuple(p) for p in polyline]
+        weight = sum(haversine_nm(a, b) for a, b in zip(pts, pts[1:]))
+        adjacency[i].append((j, weight, pts))
+        adjacency[j].append((i, weight, pts[::-1]))
+    return {"nodes": nodes, "adjacency": adjacency,
+            "gateways": list(data.get("gateways", []))}
+
+
+@lru_cache(maxsize=1)
+def _inland_ports():
+    """{(port, country): supported_bool} for labelled inland ports.
+
+    Support is decided at graph-build time (port snaps to the inland
+    graph), so listing ports never loads the graph itself.
+    """
+    if not INLAND_PORTS_FILE.exists():
+        return {}
+    data = json.loads(INLAND_PORTS_FILE.read_text(encoding="utf-8"))
+    return {(p["port"], p.get("country", "")): bool(p.get("supported"))
+            for p in data}
+
+
+def _nearest_node(graph, lon, lat):
+    """Nearest graph node within MAX_SNAP_NM, else None. Grid-free scan
+    is fine: pruned graph is tens of thousands of nodes and this runs
+    once per inland route."""
+    best, best_d = None, MAX_SNAP_NM
+    cos_lat = max(0.2, math.cos(math.radians(lat)))
+    for idx, (nlon, nlat) in enumerate(graph["nodes"]):
+        # Cheap degree-space prefilter before haversine.
+        if abs(nlat - lat) > 0.3 or abs(nlon - lon) * cos_lat > 0.3:
+            continue
+        d = haversine_nm((lon, lat), (nlon, nlat))
+        if d < best_d:
+            best, best_d = idx, d
+    return best
+
+
+def port_inland_status(port, country, lon, lat):
+    """(is_inland, is_supported) for a port."""
+    supported = _inland_ports().get((port, country or ""))
+    if supported is None:
+        return False, False
+    return True, supported
+
+
+def _dijkstra(graph, start, goals):
+    """Shortest path from start to any node in goals.
+
+    Returns (goal_node, coords, distance_nm) or None.
+    """
+    dist = {start: 0.0}
+    prev = {}
+    heap = [(0.0, start)]
+    goal_set = set(goals)
+    found = None
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist.get(node, math.inf):
+            continue
+        if node in goal_set:
+            found = node
+            break
+        for nxt, weight, pts in graph["adjacency"][node]:
+            nd = d + weight
+            if nd < dist.get(nxt, math.inf):
+                dist[nxt] = nd
+                prev[nxt] = (node, pts)
+                heapq.heappush(heap, (nd, nxt))
+    if found is None:
+        return None
+    legs = []
+    node = found
+    while node != start:
+        parent, pts = prev[node]
+        legs.append(pts)
+        node = parent
+    legs.reverse()
+    coords = []
+    for pts in legs:
+        coords.extend(pts[1:] if coords else pts)
+    return found, coords, dist[found]
+
+
+def inland_leg_to_gateway(lon, lat):
+    """Route an inland port to its best sea gateway.
+
+    Returns (gateway_coord, coords_from_port, distance_nm) or None.
+    Caller picks among gateways by adding the sea leg; here we return
+    every reachable gateway option via inland_legs_to_gateways().
+    """
+    options = inland_legs_to_gateways(lon, lat)
+    return options[0] if options else None
+
+
+def inland_legs_to_gateways(lon, lat):
+    """All reachable gateway options, shortest inland leg first."""
+    graph = _graph()
+    if graph is None or not graph["gateways"]:
+        return []
+    start = _nearest_node(graph, lon, lat)
+    if start is None:
+        return []
+    # One Dijkstra to all gateways: rerun per gateway is wasteful, but
+    # gateway count is small and graph is pruned; keep code simple by
+    # collecting paths with a multi-goal variant.
+    options = []
+    remaining = list(graph["gateways"])
+    # Single-source Dijkstra recording predecessors once.
+    dist = {start: 0.0}
+    prev = {}
+    heap = [(0.0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist.get(node, math.inf):
+            continue
+        for nxt, weight, pts in graph["adjacency"][node]:
+            nd = d + weight
+            if nd < dist.get(nxt, math.inf):
+                dist[nxt] = nd
+                prev[nxt] = (node, pts)
+                heapq.heappush(heap, (nd, nxt))
+    for gateway in remaining:
+        if gateway not in dist:
+            continue
+        legs = []
+        node = gateway
+        while node != start:
+            parent, pts = prev[node]
+            legs.append(pts)
+            node = parent
+        legs.reverse()
+        coords = [(lon, lat)]
+        for pts in legs:
+            coords.extend(pts[1:] if coords[-1] == pts[0] else pts)
+        options.append((graph["nodes"][gateway], coords, dist[gateway]))
+    options.sort(key=lambda o: o[2])
+    return options
+
+
+def inland_route_between(origin_lonlat, dest_lonlat):
+    """Direct inland route between two ports, or None if not connected."""
+    graph = _graph()
+    if graph is None:
+        return None
+    start = _nearest_node(graph, *origin_lonlat)
+    goal = _nearest_node(graph, *dest_lonlat)
+    if start is None or goal is None:
+        return None
+    result = _dijkstra(graph, start, [goal])
+    if result is None:
+        return None
+    _, coords, distance = result
+    full = [tuple(origin_lonlat)] + coords + [tuple(dest_lonlat)]
+    full = [c for i, c in enumerate(full) if i == 0 or c != full[i - 1]]
+    return full, sum(haversine_nm(a, b) for a, b in zip(full, full[1:]))

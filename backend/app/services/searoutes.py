@@ -85,3 +85,85 @@ def calculate_maritime_route(origin, destination, units="naut", speed_knot=15,
         "distance": distance,
         "units": units,
     }
+
+
+def _join(*legs):
+    coords = []
+    for leg in legs:
+        for c in leg:
+            c = tuple(c)
+            if not coords or c != coords[-1]:
+                coords.append(c)
+    return coords
+
+
+def _sea_coords(origin, destination):
+    result = calculate_maritime_route(origin, destination)
+    if result is None:
+        return None
+    return [tuple(c) for c in result["route_geojson"].geometry.coordinates]
+
+
+def calculate_combined_route(origin, destination,
+                             origin_inland=False, dest_inland=False):
+    """Sea route, stitching inland waterway legs at gateways if needed.
+
+    origin/destination are (lon, lat); *_inland mean the port is a
+    supported inland (river/lake) port. Returns the same shape as
+    calculate_maritime_route plus routing_notes, or None. Falls back
+    to the plain sea route (with a note) if inland stitching fails.
+    """
+    from app.services.inland import (inland_legs_to_gateways,
+                                     inland_route_between)
+
+    notes = []
+    coords = None
+    if origin_inland or dest_inland:
+        # Also covers sea ports sitting on the inland graph (Rotterdam).
+        direct = inland_route_between(origin, destination)
+        if direct:
+            coords = direct[0]
+    if coords is None and (origin_inland or dest_inland):
+        candidates = []
+        if origin_inland and dest_inland:
+            for gw_o, leg_o, _ in inland_legs_to_gateways(*origin)[:2]:
+                for gw_d, leg_d, _ in inland_legs_to_gateways(*destination)[:2]:
+                    sea = _sea_coords(gw_o, gw_d)
+                    if sea:
+                        candidates.append(_join(leg_o, sea, leg_d[::-1]))
+        elif origin_inland:
+            for gw, leg, _ in inland_legs_to_gateways(*origin)[:3]:
+                sea = _sea_coords(gw, destination)
+                if sea:
+                    candidates.append(_join(leg, sea))
+        else:
+            for gw, leg, _ in inland_legs_to_gateways(*destination)[:3]:
+                sea = _sea_coords(origin, gw)
+                if sea:
+                    candidates.append(_join(sea, leg[::-1]))
+        if candidates:
+            coords = min(candidates, key=lambda cs: sum(
+                haversine_nm(a, b) for a, b in zip(cs, cs[1:])))
+    if coords is None:
+        result = calculate_maritime_route(origin, destination)
+        if result is not None:
+            result["routing_notes"] = notes
+        return result
+
+    coords = densify(unwrap_longitudes(coords))
+    distance_nm = sum(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
+    notes.append(
+        "Includes an inland waterway (river/lake) leg. In reality, river "
+        "and lake access depends on the ship's size, draft and locks "
+        "(for example the St Lawrence Seaway limit, Seawaymax: 225.5 m x "
+        "23.8 m, draft 8.08 m); this estimate assumes the ship can make "
+        "the transit, as ship dimensions are not in the dataset.")
+    geojson = {
+        "type": "Feature",
+        "geometry": {"type": "LineString",
+                     "coordinates": [[lon, lat] for lon, lat in coords]},
+        "properties": {"length": distance_nm, "units": "naut",
+                       "inland_leg": True},
+    }
+    return {"route_geojson": geojson, "distance": distance_nm,
+            "units": "naut", "routing_notes": notes}

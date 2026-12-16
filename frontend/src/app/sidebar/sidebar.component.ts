@@ -41,7 +41,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   portOptions = computed(() =>
     this.globals.portsData().map((port) => ({
       ...port,
-      label: port.country ? `${port.port} (${port.country})` : port.port,
+      label: `${port.country ? `${port.port} (${port.country})` : port.port}${port.inland ? ' · inland' : ''}`,
     })),
   );
 

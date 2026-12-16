@@ -103,6 +103,32 @@ Some rows have missing coordinates (`NA`) and are filtered out by the API.
 - Reported distance is the haversine length of the final drawn
   polyline (densified along great circles), so map and number agree.
 
+## Inland waterway graph — evidenced
+
+- River/lake legs use a pruned navigable graph
+  (`backend/data/inland_graph.json.gz.b85`, built offline by
+  `tools/build_inland_graph.py`, loaded lazily only for inland routes)
+  from two licence-clean sources, stitched to the sea network at
+  gateways (Rotterdam, Antwerp, Elbe/Weser mouths, IJmuiden, Le Havre,
+  Sulina, Quebec/Montreal, Mississippi/Columbia/Hudson mouths,
+  San Francisco Bay, Lake Charles, Kiel, Sanlúcar):
+  - **EURIS Inland Fairway Graph** (Europe), v0.2.1, Zenodo record
+    18313951, **CC BY 4.0** — attribution: EURIS Inland Fairway Graph
+    contributors, https://zenodo.org/records/18313951. Research
+    extract, not for navigation.
+  - **USACE/BTS National Waterway Network** (USA incl. Great Lakes),
+    commercially navigable links (FUNC_CLASS S/B/D), unrestricted US
+    federal data via NTAD — credit US Army Corps of Engineers /
+    Bureau of Transportation Statistics.
+  - Two short curated centreline corridors where those graphs stop:
+    St Lawrence (Quebec–Montreal–Lake Ontario) and Guadalquivir
+    (Sanlúcar–Sevilla), factual waypoints.
+- 57 of 83 labelled inland ports are covered; the rest (Paraná,
+  Yangtze, Amazon, Thames, Swedish lakes, …) are labelled inland in
+  the UI with a note that the leg is approximated. Ship dimensions
+  are not in the MRV data, so no ship is blocked from an inland leg;
+  the estimate notes that real access depends on size/draft/locks.
+
 ## Planned refresh (not done yet)
 
 - Emission factors rebuilt from the latest public EU MRV / THETIS-MRV export
