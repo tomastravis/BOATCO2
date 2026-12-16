@@ -16,6 +16,7 @@ import logging
 
 import searoute as sr
 
+from app.services.corridors import KIEL_CORRIDOR, apply_corridors
 from app.services.landmask import (densify, haversine_nm, repair_route,
                                    unwrap_longitudes)
 
@@ -44,33 +45,26 @@ def calculate_maritime_route(origin, destination, units="naut", speed_knot=15,
         # searoute 1.6.2 bug: unhashable list in passage processing.
         return_passages = False
 
-    try:
-        route = sr.searoute(
-            origin,
-            destination,
-            units=units,
-            speed_knot=speed_knot,
-            append_orig_dest=append_orig_dest,
-            restrictions=restrictions,
-            include_ports=include_ports,
-            return_passages=return_passages,
-        )
-    except Exception:
-        logger.exception("Route calculation failed for %s -> %s", origin, destination)
+    computed = _compute_route(origin, destination, restrictions,
+                              include_ports, return_passages,
+                              append_orig_dest)
+    if computed is None:
         return None
+    route, coords, repaired, corridors = computed
 
-    coords = [tuple(c) for c in route.geometry.coordinates]
-    # Drop consecutive duplicates the network sometimes emits.
-    coords = [c for i, c in enumerate(coords) if i == 0 or c != coords[i - 1]]
-    coords = unwrap_longitudes(coords)
-    try:
-        coords, repaired = repair_route(coords)
-    except Exception:
-        logger.exception("Land-avoidance repair failed; using raw route")
-        repaired = 0
-    coords = densify(coords)
+    # The network has no Kiel Canal transit: Baltic <-> North Sea/Elbe
+    # routes go around Denmark. Evaluate a via-Kiel candidate and keep
+    # it when it is clearly shorter.
+    if "Kiel Canal" not in corridors and _kiel_worth_trying(origin, destination):
+        candidate = _kiel_candidate(origin, destination, restrictions,
+                                    include_ports, return_passages)
+        if candidate is not None:
+            cand_route, cand_coords = candidate
+            if _path_nm(cand_coords) < 0.97 * _path_nm(coords):
+                route, coords = cand_route, cand_coords
+                corridors = corridors + ["Kiel Canal"]
 
-    distance_nm = sum(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
+    distance_nm = _path_nm(coords)
     distance = distance_nm / _NM_PER_UNIT.get(units, 1.0)
 
     route.geometry.coordinates = [[lon, lat] for lon, lat in coords]
@@ -79,12 +73,86 @@ def calculate_maritime_route(origin, destination, units="naut", speed_knot=15,
     if speed_knot:
         route.properties["duration_hours"] = distance_nm / speed_knot
     route.properties["land_segments_repaired"] = repaired
+    route.properties["corridors_applied"] = corridors
 
     return {
         "route_geojson": route,
         "distance": distance,
         "units": units,
     }
+
+
+def _path_nm(coords):
+    return sum(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
+
+
+def _compute_route(origin, destination, restrictions, include_ports,
+                   return_passages, append_orig_dest=True):
+    """Network route + land repair + corridor centrelines + densify.
+
+    Returns (route_feature, coords, repaired_segments, corridors) or
+    None. Corridors splice after repair so a centreline through water
+    narrower than the land mask is not re-zigzagged by the repair.
+    """
+    try:
+        route = sr.searoute(
+            origin,
+            destination,
+            units="naut",
+            speed_knot=15,
+            append_orig_dest=append_orig_dest,
+            restrictions=restrictions,
+            include_ports=include_ports,
+            return_passages=return_passages,
+        )
+    except Exception:
+        logger.exception("Route calculation failed for %s -> %s",
+                         origin, destination)
+        return None
+
+    coords = [tuple(c) for c in route.geometry.coordinates]
+    coords = [c for i, c in enumerate(coords)
+              if i == 0 or c != coords[i - 1]]
+    coords = unwrap_longitudes(coords)
+    try:
+        coords, repaired = repair_route(coords)
+    except Exception:
+        logger.exception("Land-avoidance repair failed; using raw route")
+        repaired = 0
+    coords, corridors = apply_corridors(coords)
+    coords = densify(coords)
+    return route, coords, repaired, corridors
+
+
+def _in_baltic(point):
+    lon, lat = point
+    return 10.5 <= lon <= 31.0 and 53.5 <= lat <= 66.0
+
+
+def _kiel_worth_trying(origin, destination):
+    """One endpoint Baltic-side, the other west/south of the canal."""
+    return _in_baltic(origin) != _in_baltic(destination)
+
+
+def _kiel_candidate(origin, destination, restrictions, include_ports,
+                    return_passages):
+    """Route via the Kiel Canal centreline, or None."""
+    _, _, waypoints = KIEL_CORRIDOR
+    gate_west, gate_east = waypoints[0], waypoints[-1]
+    if _in_baltic(origin):
+        gate_in, gate_out = gate_east, gate_west
+        centreline = waypoints[::-1]
+    else:
+        gate_in, gate_out = gate_west, gate_east
+        centreline = waypoints
+    leg_in = _compute_route(origin, gate_in, restrictions, include_ports,
+                            return_passages)
+    leg_out = _compute_route(gate_out, destination, restrictions,
+                             include_ports, return_passages)
+    if leg_in is None or leg_out is None:
+        return None
+    coords = _join(leg_in[1], centreline, leg_out[1])
+    return leg_in[0], densify(unwrap_longitudes(coords))
 
 
 def _join(*legs):

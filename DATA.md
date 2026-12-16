@@ -102,6 +102,14 @@ Some rows have missing coordinates (`NA`) and are filtered out by the API.
   invented for them.
 - Reported distance is the haversine length of the final drawn
   polyline (densified along great circles), so map and number agree.
+- Narrow waterways use curated centreline corridors
+  (`backend/app/services/corridors.py`, schematic factual waypoints,
+  not for navigation): Suez, Panama, Kiel and Corinth canals, Malacca/
+  Singapore, Gibraltar, the Sound, Bosphorus, Dardanelles, and the
+  Shanghai Yangtze approach. Where a route transits a corridor, the
+  coarse network span is replaced by the centreline. The network has
+  no Kiel Canal transit, so Baltic <-> North Sea/Elbe routes also
+  evaluate a via-Kiel candidate and keep it when clearly shorter.
 
 ## Inland waterway graph — evidenced
 

@@ -39,9 +39,9 @@ EARTH_RADIUS_NM = 3440.065
 # (min_lon, min_lat, max_lon, max_lat) boxes where crossing "land" is a
 # canal transit, not an error.
 CANAL_BOXES = [
-    (32.0, 29.7, 32.8, 31.5),    # Suez
+    (32.0, 29.2, 33.0, 31.5),    # Suez + narrow Gulf of Suez
     (-80.2, 8.7, -79.3, 9.6),    # Panama
-    (9.5, 53.7, 10.3, 54.5),     # Kiel
+    (9.0, 53.7, 10.3, 54.5),     # Kiel
     (22.8, 37.8, 23.2, 38.1),    # Corinth
 ]
 
