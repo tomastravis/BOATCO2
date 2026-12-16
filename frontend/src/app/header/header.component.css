@@ -8,9 +8,9 @@ header {
   position: sticky;
   top: 0;
   width: 100%;
-  background-color: white;
+  background-color: var(--surface);
   z-index: 1100; /* above Leaflet controls and dropdown panels */
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
 }
 
 .logo-title {
@@ -47,31 +47,28 @@ header {
 .pill {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   --pill-accent: var(--bright-blue);
   background: color-mix(in srgb, var(--pill-accent) 5%, transparent);
   color: var(--pill-accent);
-  padding: 0.375rem 0.75rem;
+  padding: 0.375rem 0.8rem;
+  border: none;
   border-radius: 2.75rem;
+  font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25rem;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.3s ease;
-}
-.pill {
-  border: none;
-  font: inherit;
+  transition: background 0.3s ease, transform 0.15s ease;
 }
 .pill.active {
   background: color-mix(in srgb, var(--pill-accent) 22%, transparent);
   font-weight: 700;
 }
-.pill:hover {
-  background: color-mix(in srgb, var(--pill-accent) 15%, transparent);
-}
+.pill:hover { background: color-mix(in srgb, var(--pill-accent) 15%, transparent); }
+.pill:active { transform: scale(0.97); }
 
 .pill-group .pill:nth-child(6n + 1) { --pill-accent: var(--bright-blue); }
 .pill-group .pill:nth-child(6n + 2) { --pill-accent: var(--french-violet); }
@@ -82,29 +79,43 @@ header {
 .social-links {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: none;
 }
 
-.social-links a {
+.social-links a,
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+.theme-toggle:active { transform: scale(0.94); }
+/* Moon in light mode (tap for dark), sun in dark mode. Driven by the
+   data-theme attribute so there is no hydration text mismatch. */
+.theme-toggle .icon-sun { display: none; }
+:host-context([data-theme='dark']) .theme-toggle .icon-sun { display: block; }
+:host-context([data-theme='dark']) .theme-toggle .icon-moon { display: none; }
 
 .social-links path {
   transition: fill 0.3s ease;
-  fill: var(--gray-400);
+  fill: var(--muted);
 }
-.social-links a:hover svg path {
-  fill: var(--gray-900);
-}
+.social-links a:hover svg path { fill: var(--text); }
 
 /* Phone: compact two-row header — logo/title/socials on row one,
-   nav pills in one horizontally scrollable row underneath.
-   Nothing wraps into a tall stack or overlaps the title. */
+   nav pills in one horizontally scrollable row underneath. */
 @media screen and (max-width: 860px) {
   header {
     display: grid;
@@ -123,7 +134,6 @@ header {
   .logo-title h1 { font-size: 1.4rem; }
 
   .social-links { grid-area: social; }
-  .social-links a { width: 36px; height: 36px; }
 
   .pill-group {
     grid-area: nav;

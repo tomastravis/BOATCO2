@@ -1,84 +1,341 @@
 *, *::before, *::after {
-    box-sizing: border-box;
-  }
+  box-sizing: border-box;
+}
 
-  html,body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-    --bright-blue: oklch(51.01% 0.274 263.83);
-    --electric-violet: oklch(53.18% 0.28 296.97);
-    --french-violet: oklch(47.66% 0.246 305.88);
-    --vivid-pink: oklch(69.02% 0.277 332.77);
-    --hot-red: oklch(61.42% 0.238 15.34);
-    --orange-red: oklch(63.32% 0.24 31.68);
+/* ------------------------------------------------------------------ */
+/* Design tokens. Light is the default; [data-theme="dark"] on <html>  */
+/* (set pre-paint in index.html, toggled by ThemeService) flips them. */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bright-blue: oklch(51.01% 0.274 263.83);
+  --electric-violet: oklch(53.18% 0.28 296.97);
+  --french-violet: oklch(47.66% 0.246 305.88);
+  --vivid-pink: oklch(69.02% 0.277 332.77);
+  --hot-red: oklch(61.42% 0.238 15.34);
+  --orange-red: oklch(63.32% 0.24 31.68);
 
-    --gray-900: oklch(19.37% 0.006 300.98);
-    --gray-700: oklch(36.98% 0.014 302.71);
-    --gray-400: oklch(70.9% 0.015 304.04);
+  --bg: #f7f9fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f7;
+  --text: #17222c;
+  --muted: #44525f;
+  --border: #c3ced8;
+  --accent: #0b5cad;
+  --accent-strong: #084a8a;
+  --sea: #0b6e4f;
+  --danger: #b3001b;
+  --shadow: 0 2px 10px rgba(15, 35, 55, 0.12);
+  --shadow-lg: 0 14px 36px rgba(15, 35, 55, 0.18);
+  --map-bg: #e8eef2;
+  --skeleton: #dde6ee;
+  --skeleton-shine: #f2f7fb;
 
-    --red-to-pink-to-purple-vertical-gradient: linear-gradient(
-      180deg,
-      var(--orange-red) 0%,
-      var(--vivid-pink) 50%,
-      var(--electric-violet) 100%
-    );
+  /* Legacy names still used across components. */
+  --gray-900: var(--text);
+  --gray-700: var(--muted);
+  --gray-400: var(--border);
+  --pill-accent: var(--bright-blue);
 
-    --red-to-pink-to-purple-horizontal-gradient: linear-gradient(
-      90deg,
-      var(--orange-red) 0%,
-      var(--vivid-pink) 50%,
-      var(--electric-violet) 100%
-    );
+  --red-to-pink-to-purple-vertical-gradient: linear-gradient(
+    180deg, var(--orange-red) 0%, var(--vivid-pink) 50%, var(--electric-violet) 100%);
+  --red-to-pink-to-purple-horizontal-gradient: linear-gradient(
+    90deg, var(--orange-red) 0%, var(--vivid-pink) 50%, var(--electric-violet) 100%);
+  --sea-gradient: linear-gradient(90deg, #0e9594, #2f6bff 45%, #7b2ff7 75%, #e83e8c);
+}
 
-    --pill-accent: var(--bright-blue);
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bright-blue: oklch(74% 0.16 263.83);
+  --french-violet: oklch(76% 0.15 305.88);
+  --hot-red: oklch(76% 0.17 15.34);
+  --bg: #0b1219;
+  --surface: #131e29;
+  --surface-2: #1a2836;
+  --text: #eaf2f8;
+  --muted: #a9bccd;
+  --border: #33465a;
+  --accent: #6cb6ff;
+  --accent-strong: #9fd0ff;
+  --sea: #3ddc97;
+  --danger: #ff8fa3;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --map-bg: #101a24;
+  --skeleton: #1e2d3d;
+  --skeleton-shine: #2a3d52;
+}
 
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol";
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
 
-  h1 {
-    font-size: clamp(1.4rem, 4vw, 2rem);
-    color: var(--gray-900);
-    font-weight: 500;
-    line-height: 100%;
-    letter-spacing: -0.125rem;
-    margin: 0;
-    font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol";
-  }
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--text);
+  font-weight: 500;
+  line-height: 100%;
+  letter-spacing: -0.125rem;
+  margin: 0;
+  font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
+}
 
-  p {
-    margin: 0;
-    color: var(--gray-700);
-  }
+p { margin: 0; color: var(--muted); }
+a { color: var(--accent); }
 
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.divider {
+  width: 1px;
+  background: var(--red-to-pink-to-purple-vertical-gradient);
+  margin-inline: 0.5rem;
+}
+@media screen and (max-width: 650px) {
   .divider {
-    width: 1px;
-    background: var(--red-to-pink-to-purple-vertical-gradient);
-    margin-inline: 0.5rem;
+    height: 1px; width: 100%;
+    background: var(--red-to-pink-to-purple-horizontal-gradient);
+    margin-block: 1.5rem;
   }
-
-  @media screen and (max-width: 650px) {
-    .divider {
-      height: 1px;
-      width: 100%;
-      background: var(--red-to-pink-to-purple-horizontal-gradient);
-      margin-block: 1.5rem;
-    }
-  }
+}
 
 ul {
   list-style: none;
   padding: 0;
-  max-height: 200px; /* Control the height */
+  max-height: 200px;
   overflow-y: auto;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   margin-top: 10px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared BOATCO2 widgets (global: component style budget is 4 kB,    */
+/* and Leaflet DOM lives outside component encapsulation anyway).    */
+/* ------------------------------------------------------------------ */
+
+/* Example-route chips + small action buttons */
+.bc-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bc-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  min-height: 44px; padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.bc-chip:hover:not(:disabled) {
+  border-color: var(--accent); box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+.bc-chip:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.bc-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.bc-chip .bc-chip-note { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+
+.bc-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: 44px; padding: 0.5rem 1rem;
+  border: 1px solid var(--border); border-radius: 0.6rem;
+  background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.bc-btn-ghost:hover:not(:disabled) { border-color: var(--accent); box-shadow: var(--shadow); }
+.bc-btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+.bc-btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Toast (copy-link feedback) */
+.bc-toast {
+  position: fixed; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom));
+  transform: translate(-50%, 0); z-index: 1300;
+  max-width: min(92vw, 26rem);
+  padding: 0.75rem 1.1rem; border-radius: 999px;
+  background: var(--text); color: var(--bg);
+  font-weight: 600; font-size: 0.95rem; text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: bc-toast-in 0.25s ease both;
+}
+@keyframes bc-toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* "Plotting course" skeleton while an estimate runs */
+.bc-skeleton-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 1rem; padding: 1.25rem; box-shadow: var(--shadow);
+}
+.bc-plotting {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-weight: 700; color: var(--text); margin-bottom: 1rem;
+}
+.bc-plotting .bc-compass {
+  width: 22px; height: 22px; flex: none; color: var(--accent);
+  animation: bc-spin 2.4s linear infinite;
+}
+@keyframes bc-spin { to { transform: rotate(360deg); } }
+.bc-skel {
+  border-radius: 0.5rem; background: var(--skeleton);
+  position: relative; overflow: hidden;
+}
+.bc-skel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--skeleton-shine) 50%, transparent 70%);
+  animation: bc-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes bc-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.bc-skel-title { height: 1.6rem; width: min(22rem, 80%); margin-bottom: 1rem; }
+.bc-skel-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.bc-skel-stat { height: 3.2rem; flex: 1 1 8rem; }
+.bc-skel-line { height: 0.9rem; margin-top: 1rem; width: 90%; }
+
+/* Result entrance */
+.bc-result-in { animation: bc-rise 0.45s ease both; }
+@keyframes bc-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Uncertainty range bar */
+.bc-range { margin: 0.4rem 0 1rem; max-width: 42rem; }
+.bc-range-track {
+  position: relative; height: 14px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.bc-range-fill {
+  position: absolute; top: 0; bottom: 0; border-radius: 999px;
+  background: var(--sea-gradient); opacity: 0.85;
+}
+.bc-range-marker {
+  position: absolute; top: 50%; width: 20px; height: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--surface);
+  border: 4px solid var(--accent); box-shadow: var(--shadow);
+}
+.bc-range-labels {
+  display: flex; justify-content: space-between; gap: 1rem;
+  margin-top: 0.35rem; font-size: 0.82rem; color: var(--muted);
+}
+
+/* CO2 comparison cards */
+.bc-compare {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem; margin: 0.75rem 0 0.5rem; max-width: 42rem;
+}
+.bc-compare-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 0.9rem; padding: 0.9rem 1rem; box-shadow: var(--shadow);
+}
+.bc-compare-card .bc-compare-value {
+  font-size: 1.55rem; font-weight: 800; line-height: 1.1; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.bc-compare-card .bc-compare-label { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+.bc-smallprint { font-size: 0.8rem; color: var(--muted); max-width: 65ch; }
+
+/* Corridor / inland chips on the result */
+.bc-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0 0.75rem; padding: 0; }
+.bc-tag {
+  display: inline-flex; align-items: center; min-height: 32px;
+  padding: 0.25rem 0.7rem; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 0.83rem; font-weight: 600;
+}
+
+/* Leaflet: container, controls, attribution follow the theme */
+.leaflet-container { font: inherit; background: var(--map-bg); }
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  color: var(--muted); font-size: 10px; padding: 2px 6px;
+}
+.leaflet-container .leaflet-control-attribution a { color: var(--accent); }
+.leaflet-bar a {
+  background: var(--surface); color: var(--text);
+  width: 36px; height: 36px; line-height: 36px; border-color: var(--border);
+}
+.leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--surface-2); }
+.leaflet-tooltip.bc-port-tip {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 0.5rem;
+  box-shadow: var(--shadow); font-weight: 600;
+}
+.leaflet-tooltip.bc-port-tip::before { display: none; }
+
+/* Animated route: segment draw-in (pathLength=1 set from TS) + flow */
+.bc-route-seg, .bc-route-glow { stroke-linecap: round; stroke-linejoin: round; }
+@keyframes bc-draw { to { stroke-dashoffset: 0; } }
+.bc-route-flow {
+  stroke-linecap: round;
+  animation: bc-flow 1.1s linear infinite;
+}
+@keyframes bc-flow { to { stroke-dashoffset: -14; } }
+
+/* Origin / destination pulse pins (Leaflet divIcons) */
+.bc-pin-wrap { background: none; border: none; }
+.bc-pin {
+  position: relative; width: 18px; height: 18px; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.bc-pin-origin { background: #0b6e4f; color: #0b6e4f; }
+.bc-pin-dest { background: #d90452; color: #d90452; }
+.bc-pin::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid currentColor; opacity: 0;
+  animation: bc-pulse 2.2s ease-out infinite;
+}
+@keyframes bc-pulse {
+  0% { transform: scale(0.7); opacity: 0.75; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* Ship marker travelling the route */
+.bc-ship-wrap { background: none; border: none; }
+.bc-ship {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0e9594, #2f6bff 55%, #7b2ff7);
+  border: 2px solid #fff; box-shadow: 0 3px 12px rgba(10, 30, 60, 0.5);
+  color: #fff;
+}
+.bc-ship svg { width: 20px; height: 20px; }
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bc-pin::after, .bc-skel::after, .bc-route-flow { animation: none !important; }
+  .bc-pin::after { opacity: 0; }
 }

@@ -9,12 +9,14 @@ can cut across land, so the polyline is then repaired against a Natural
 Earth land mask (see landmask.py) and densified along great circles.
 Distance reported is the haversine length of the final drawn polyline,
 so geometry and distance always agree. Visualisation-grade routing,
-not navigation. Importing this module has no side effects.
+not navigation. Importing this module has no side effects: `searoute`
+(and its MARNET network) is imported lazily on the first route
+calculation, so health checks, ship search and the port list do not
+pay its import cost on a serverless cold start.
 """
 
 import logging
-
-import searoute as sr
+import time
 
 from app.services.corridors import KIEL_CORRIDOR, apply_corridors
 from app.services.landmask import (densify, haversine_nm, repair_route,
@@ -23,6 +25,30 @@ from app.services.landmask import (densify, haversine_nm, repair_route,
 logger = logging.getLogger(__name__)
 
 _NM_PER_UNIT = {"naut": 1.0, "km": 1 / 1.852, "mi": 1 / 1.15078}
+
+_searoute = None
+_searoute_import_seconds = None
+
+
+def _load_searoute():
+    """Import searoute once, on first route calculation, and cache it."""
+    global _searoute, _searoute_import_seconds
+    if _searoute is None:
+        start = time.perf_counter()
+        import searoute
+
+        _searoute_import_seconds = time.perf_counter() - start
+        _searoute = searoute
+        logger.info("Imported searoute in %.2fs", _searoute_import_seconds)
+    return _searoute
+
+
+def searoute_import_seconds():
+    """Seconds the lazy searoute import took, or None if not yet imported.
+
+    Used by /api/health?verbose=1; never triggers the import itself.
+    """
+    return _searoute_import_seconds
 
 
 def calculate_maritime_route(origin, destination, units="naut", speed_knot=15,
@@ -95,7 +121,7 @@ def _compute_route(origin, destination, restrictions, include_ports,
     narrower than the land mask is not re-zigzagged by the repair.
     """
     try:
-        route = sr.searoute(
+        route = _load_searoute().searoute(
             origin,
             destination,
             units="naut",

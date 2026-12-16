@@ -11,10 +11,19 @@
       </p>
 
       <app-dashboard id="results"></app-dashboard>
-      <div id="map" class="leaflet-map"></div>
+      <div
+        id="map"
+        class="leaflet-map"
+        role="img"
+        aria-label="Map showing the schematic voyage route between the selected ports. Routes are schematic and not for navigation."
+      ></div>
       <p class="map-error" *ngIf="mapError()">{{ mapError() }}</p>
     </div>
   </main>
 </div>
 
 <app-pages *ngIf="globals.view() !== 'dashboard'"></app-pages>
+
+<div class="bc-toast" role="status" aria-live="polite" *ngIf="globals.toast() as toast">
+  {{ toast }}
+</div>

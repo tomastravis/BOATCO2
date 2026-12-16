@@ -1,53 +1,70 @@
+.result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .dashboard h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.4rem;
+  font-size: 1.55rem;
+  letter-spacing: -0.02rem;
+  overflow-wrap: anywhere;
 }
 
 .ship-line {
-  color: var(--gray-700);
+  color: var(--muted);
   margin-bottom: 0.75rem;
 }
 
 .results {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1.25rem 2rem;
   margin: 0 0 0.75rem;
 }
 
 .results dt {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--gray-700);
+  letter-spacing: 0.05em;
+  color: var(--muted);
 }
 
 .results dd {
   margin: 0.15rem 0 0;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 
 .range {
-  font-size: 0.95rem;
-  font-weight: 400;
-  color: var(--gray-700);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .method,
 .vintage,
 .empty {
-  color: var(--gray-700);
+  color: var(--muted);
   max-width: 65ch;
+  margin-top: 0.6rem;
 }
 
 .error {
-  color: #b3001b;
+  color: var(--danger);
   font-weight: 600;
 }
 
+.plotting-route { color: var(--muted); font-weight: 600; }
+
 @media screen and (max-width: 860px) {
-  .dashboard h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
-  .results { flex-direction: column; gap: 0.75rem; }
-  .results dd { font-size: 1.15rem; }
+  .dashboard h2 { font-size: 1.25rem; }
+  .results { gap: 0.9rem 1.5rem; }
+  .results dd { font-size: 1.2rem; }
+  .result-head .bc-btn-ghost { width: 100%; }
 }

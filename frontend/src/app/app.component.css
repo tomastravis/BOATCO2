@@ -44,13 +44,14 @@ main {
   width: 100%;
   height: min(65vh, 640px);
   min-height: 360px;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  background: #e8eef2;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-lg);
+  background: var(--map-bg);
 }
 
 .map-error {
-  color: #b3001b;
+  color: var(--danger);
   font-weight: 600;
 }
 

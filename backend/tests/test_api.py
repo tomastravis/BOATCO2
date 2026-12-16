@@ -52,6 +52,36 @@ class VoyageApiTests(unittest.TestCase):
         self.assertIsInstance(port["lat"], float)
         self.assertIsInstance(port["lon"], float)
 
+    def test_static_endpoints_are_cdn_cacheable(self):
+        # Ports and ship search only change on deploy: the CDN may serve
+        # them (s-maxage) instead of invoking the function each load.
+        for path, params in (
+                ("/get_ports", None),
+                ("/api/get_ports", None),
+                ("/search_boats", {"q": "astoria"}),
+                ("/api/search_boats", {"q": "astoria"})):
+            response = self.client.get(path, params=params)
+            self.assertEqual(response.status_code, 200, path)
+            cache_control = response.headers.get("cache-control", "")
+            self.assertIn("public", cache_control, path)
+            self.assertIn("s-maxage=86400", cache_control, path)
+
+    def test_health_plain_and_verbose(self):
+        self.assertEqual(self.client.get("/api/health").json(),
+                         {"status": "ok"})
+        body = self.client.get("/api/health",
+                               params={"verbose": 1}).json()
+        self.assertEqual(body["status"], "ok")
+        self.assertIsInstance(body["app_import_seconds"], float)
+        self.assertIsInstance(body["uptime_seconds"], float)
+        self.assertIsInstance(body["searoute_imported"], bool)
+        # Timing is only present once a route calculation has paid the
+        # lazy searoute import; verbose health must not trigger it.
+        if body["searoute_imported"]:
+            self.assertIsInstance(body["searoute_import_seconds"], float)
+        else:
+            self.assertIsNone(body["searoute_import_seconds"])
+
     def test_estimate_voyage_algeciras_to_rotterdam(self):
         response = self.client.post(
             "/estimate_voyage",
@@ -62,6 +92,9 @@ class VoyageApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 200, response.text)
+        # The estimate POST must never get the static CDN cache header.
+        self.assertNotIn("s-maxage",
+                         response.headers.get("cache-control", ""))
         body = response.json()
         # Schematic sea distance Algeciras -> Rotterdam is roughly 1,300 nm.
         self.assertGreater(body["distance_nm"], 800)

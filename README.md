@@ -44,7 +44,7 @@ Backend (Python 3.12):
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt uvicorn
 uvicorn app.main:app --reload --port 8000
 ```
 
