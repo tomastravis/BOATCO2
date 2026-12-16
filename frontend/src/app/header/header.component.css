@@ -21,14 +21,9 @@ header {
   flex: none;
 }
 
-.logo-title img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: none;
-}
-
+.logo-button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--accent,#0b7285);cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+.logo-button:focus-visible{outline:3px solid var(--accent,#0b7285);outline-offset:3px}
+.logo-button img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
 .logo-title h1 {
   font-size: 1.75rem;
   letter-spacing: -0.04rem;
@@ -130,7 +125,8 @@ header {
   }
 
   .logo-title { grid-area: brand; }
-  .logo-title img { width: 34px; height: 34px; }
+  .logo-button { width: 44px; height: 44px; }
+  .logo-button img { width: 34px; height: 34px; }
   .logo-title h1 { font-size: 1.4rem; }
 
   .social-links { grid-area: social; }

@@ -1,7 +1,28 @@
 <header class="header">
     <div class="logo-title">
-      <img src="logo.jpg" width="40" height="40" priority alt="Logo" class="logo-title">
+      <button
+        type="button"
+        class="logo-button"
+        [class.egg-active]="eggActive()"
+        aria-label="BOATCO2 logo"
+        title="BOATCO2"
+        (click)="triggerEasterEgg()"
+      >
+        <img src="logo.jpg" width="40" height="40" priority alt="" aria-hidden="true">
+        @if (eggActive()) {
+          <span class="egg-ripples" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="egg-boat" aria-hidden="true">
+            <svg viewBox="0 0 64 40" focusable="false">
+              <path d="M10 27h44l-7 9H19z" fill="currentColor"/>
+              <path d="M20 27V15h20v12M27 15V8h10v7" fill="none" stroke="currentColor" stroke-width="4"/>
+              <path d="M4 38c5-4 10-4 15 0s10 4 15 0 10-4 15 0 8 3 11 1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="egg-message" aria-hidden="true">{{ eggMessage() }}</span>
+        }
+      </button>
       <h1>{{ globals.AppName }}</h1>
+      <span class="sr-only" role="status" aria-live="polite">{{ eggAnnouncement() }}</span>
     </div>
       <nav class="pill-group" aria-label="Main">
         @for (item of [
