@@ -61,6 +61,14 @@ header {
   cursor: pointer;
   transition: background 0.3s ease;
 }
+.pill {
+  border: none;
+  font: inherit;
+}
+.pill.active {
+  background: color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  font-weight: 700;
+}
 .pill:hover {
   background: color-mix(in srgb, var(--pill-accent) 15%, transparent);
 }

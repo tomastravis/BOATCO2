@@ -5,18 +5,20 @@
     </div>
       <nav class="pill-group" aria-label="Main">
         @for (item of [
-          { title: 'Main dashboard'},
-          { title: 'CO2 Costs Calculator'},
-          { title: 'The Project'},
-          { title: 'About us'},
+          { title: 'Main dashboard', view: 'dashboard' },
+          { title: 'CO2 Costs Calculator', view: 'calculator' },
+          { title: 'The Project', view: 'project' },
+          { title: 'About us', view: 'about' },
         ]; track item.title) {
-          <a
+          <button
+            type="button"
             class="pill"
-            target="_blank"
-            rel="noopener"
+            [class.active]="globals.view() === item.view"
+            [attr.aria-current]="globals.view() === item.view ? 'page' : null"
+            (click)="globals.view.set($any(item.view))"
           >
             <span>{{ item.title }}</span>
-          </a>
+          </button>
         }
       </nav>
       <div class="social-links">
