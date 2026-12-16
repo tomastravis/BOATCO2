@@ -20,9 +20,9 @@ class DataLoadingTests(unittest.TestCase):
             self.assertGreater(boat["co2_kg_per_nm"], 0)
 
     def test_known_ship_lookup(self):
-        astoria = boats_by_imo()["5383304"]
-        self.assertIn("ASTORIA", astoria["name"])
-        self.assertAlmostEqual(astoria["co2_kg_per_nm"], 442.71)
+        galeotta = boats_by_imo()["9891749"]
+        self.assertIn("A GALEOTTA", galeotta["name"])
+        self.assertAlmostEqual(galeotta["co2_kg_per_nm"], 405.44)
 
     def test_ports_have_numeric_coordinates(self):
         ports = load_ports()

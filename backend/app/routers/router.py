@@ -77,7 +77,7 @@ async def search_boats(
 ) -> list:
     """Search ships by name, IMO or type; returns at most ``limit`` matches.
 
-    This replaces downloading the full 11,614-ship list (~1.33 MB) on every
+    This replaces downloading the full 12,958-ship list (~1.33 MB) on every
     page load. Exact/prefix name and IMO matches rank first. Cacheable
     per query string at the CDN (see _STATIC_CACHE_CONTROL).
     """

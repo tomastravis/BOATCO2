@@ -32,18 +32,18 @@ class VoyageApiTests(unittest.TestCase):
         self.assertIn("fuel_kg_per_nm", boat)
         self.assertIn("ship_type", boat)
 
-    def test_search_boats_finds_astoria_and_limits_results(self):
-        response = self.client.get("/search_boats", params={"q": "astoria"})
+    def test_search_boats_finds_galeotta_and_limits_results(self):
+        response = self.client.get("/search_boats", params={"q": "galeotta"})
         self.assertEqual(response.status_code, 200)
         names = [boat["name"] for boat in response.json()]
-        self.assertTrue(any(name.startswith("ASTORIA") for name in names))
+        self.assertTrue(any(name.startswith("A GALEOTTA") for name in names))
         self.assertLessEqual(len(names), 20)
 
     def test_api_prefix_routes_work_for_vercel(self):
         self.assertEqual(self.client.get("/api/health").status_code, 200)
-        response = self.client.get("/api/search_boats", params={"q": "5383304"})
+        response = self.client.get("/api/search_boats", params={"q": "9891749"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()[0]["imo"], "5383304")
+        self.assertEqual(response.json()[0]["imo"], "9891749")
 
     def test_get_ports_numeric_coordinates(self):
         response = self.client.get("/get_ports")
@@ -58,8 +58,8 @@ class VoyageApiTests(unittest.TestCase):
         for path, params in (
                 ("/get_ports", None),
                 ("/api/get_ports", None),
-                ("/search_boats", {"q": "astoria"}),
-                ("/api/search_boats", {"q": "astoria"})):
+                ("/search_boats", {"q": "galeotta"}),
+                ("/api/search_boats", {"q": "galeotta"})):
             response = self.client.get(path, params=params)
             self.assertEqual(response.status_code, 200, path)
             cache_control = response.headers.get("cache-control", "")
@@ -86,7 +86,7 @@ class VoyageApiTests(unittest.TestCase):
         response = self.client.post(
             "/estimate_voyage",
             json={
-                "imo": "5383304",
+                "imo": "9891749",
                 "origin": {"port": "Algeciras", "country": "ES", "lat": 36.14, "lon": -5.43},
                 "destination": {"port": "Rotterdam", "country": "NL", "lat": 51.9, "lon": 4.49},
             },

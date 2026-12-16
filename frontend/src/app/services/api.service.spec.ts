@@ -25,11 +25,11 @@ describe('ApiService', () => {
 
   it('posts ship and ports to /estimate_voyage', () => {
     const ship = {
-      imo: '5383304',
-      name: 'ASTORIA',
+      imo: '9891749',
+      name: 'A GALEOTTA',
       ship_type: 'Passenger ship',
       fuel_kg_per_nm: 139.07,
-      co2_kg_per_nm: 442.71,
+      co2_kg_per_nm: 405.44,
     };
     const origin = { port: 'Algeciras', country: 'ES', locode: 'ESALG', lat: 36.14, lon: -5.43 };
     const destination = { port: 'Rotterdam', country: 'NL', locode: 'NLRTM', lat: 51.9, lon: 4.49 };
@@ -38,7 +38,7 @@ describe('ApiService', () => {
 
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/estimate_voyage`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body.imo).toBe('5383304');
+    expect(req.request.body.imo).toBe('9891749');
     expect(req.request.body.origin.port).toBe('Algeciras');
     expect(req.request.body.destination.port).toBe('Rotterdam');
     req.flush({});
