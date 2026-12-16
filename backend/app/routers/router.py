@@ -3,7 +3,7 @@
 import logging
 from typing import List, Optional, Tuple
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from app.services.data import boats_by_imo, load_boats, load_ports
@@ -17,6 +17,15 @@ logger = logging.getLogger(__name__)
 api_boat_list = APIRouter()
 api_port_list = APIRouter()
 api_route_calc = APIRouter()
+
+# Ports and ship search results only change when new data is deployed,
+# so let the CDN (Vercel edge cache, via s-maxage) serve them for a day
+# instead of invoking the function on every page load. Browsers get no
+# max-age, so they revalidate. Never apply this to the POST estimate /
+# route endpoints. Note a data-only deploy may take up to s-maxage (plus
+# the stale-while-revalidate window) to show through the CDN cache.
+_STATIC_CACHE_CONTROL = (
+    "public, s-maxage=86400, stale-while-revalidate=86400")
 
 
 class RouteRequest(BaseModel):
@@ -62,14 +71,17 @@ async def get_boats() -> list:
 
 @api_boat_list.get("/search_boats")
 async def search_boats(
+    response: Response,
     q: str = Query(min_length=2, max_length=80),
     limit: int = Query(default=20, ge=1, le=50),
 ) -> list:
     """Search ships by name, IMO or type; returns at most ``limit`` matches.
 
     This replaces downloading the full 11,614-ship list (~1.33 MB) on every
-    page load. Exact/prefix name and IMO matches rank first.
+    page load. Exact/prefix name and IMO matches rank first. Cacheable
+    per query string at the CDN (see _STATIC_CACHE_CONTROL).
     """
+    response.headers["Cache-Control"] = _STATIC_CACHE_CONTROL
     needle = q.strip().lower()
     if len(needle) < 2:
         return []
@@ -90,12 +102,14 @@ async def search_boats(
 
 
 @api_port_list.get("/get_ports")
-async def get_ports() -> list:
+async def get_ports(response: Response) -> list:
     """All ports with usable coordinates (lat/lon as numbers).
 
     Inland (river/lake) ports carry inland/inland_supported flags so
     the UI can label them instead of silently drawing over land.
+    Cacheable at the CDN (see _STATIC_CACHE_CONTROL).
     """
+    response.headers["Cache-Control"] = _STATIC_CACHE_CONTROL
     ports = []
     for port in load_ports():
         inland, supported = port_inland_status(

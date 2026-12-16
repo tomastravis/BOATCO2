@@ -31,7 +31,15 @@ export interface VoyageEstimate {
   route_geojson: {
     type: string;
     geometry: { type: string; coordinates: [number, number][] };
-    properties?: Record<string, unknown>;
+    properties?: {
+      length?: number;
+      units?: string;
+      /** True when the route includes an inland-waterway leg. */
+      inland_leg?: boolean;
+      /** Named canal/strait corridors the schematic route passes through. */
+      corridors_applied?: string[];
+      [key: string]: unknown;
+    };
   };
   distance_nm: number;
   fuel_kg: number;

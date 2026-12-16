@@ -17,6 +17,19 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { GlobalsService } from '../globals.service';
 import { ApiService, Port, Ship } from '../services/api.service';
 
+interface ExampleRoute {
+  label: string;
+  note: string;
+  fromLocode: string;
+  toLocode: string;
+}
+
+const EXAMPLE_ROUTES: ExampleRoute[] = [
+  { label: 'Algeciras → Rotterdam', note: 'short sea', fromLocode: 'ESALG', toLocode: 'NLRTM' },
+  { label: 'Rotterdam → Duisburg', note: 'inland', fromLocode: 'NLRTM', toLocode: 'DEDUI' },
+  { label: 'Rotterdam → Hong Kong', note: 'long haul', fromLocode: 'NLRTM', toLocode: 'HKHKG' },
+];
+
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -36,6 +49,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   shipTypeahead$ = new Subject<string>();
   private shipSearchSub?: Subscription;
   private portsSub?: Subscription;
+  private restoreSub?: Subscription;
+  private restoredFromUrl = false;
 
   /** Ports labelled "Name (CC)" for the dropdowns. */
   portOptions = computed(() =>
@@ -45,13 +60,30 @@ export class SidebarComponent implements OnInit, OnDestroy {
     })),
   );
 
+  /** Example chips, resolved against the loaded ports (hidden if absent). */
+  examples = computed(() =>
+    EXAMPLE_ROUTES.map((example) => ({
+      ...example,
+      origin: this.portOptions().find((p) => p.locode === example.fromLocode),
+      destination: this.portOptions().find((p) => p.locode === example.toLocode),
+    })).filter((example) => example.origin && example.destination),
+  );
+
   canEstimate = computed(
     () =>
       !!this.globals.selectedShip() &&
       !!this.globals.originPort() &&
       !!this.globals.destinationPort() &&
-      this.globals.originPort() !== this.globals.destinationPort() &&
+      !samePort(this.globals.originPort()!, this.globals.destinationPort()!) &&
       !this.globals.estimating(),
+  );
+
+  /** All three selections made (share link is meaningful), even mid-estimate. */
+  hasFullSelection = computed(
+    () =>
+      !!this.globals.selectedShip() &&
+      !!this.globals.originPort() &&
+      !!this.globals.destinationPort(),
   );
 
   constructor(
@@ -102,6 +134,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.shipSearchSub?.unsubscribe();
     this.portsSub?.unsubscribe();
+    this.restoreSub?.unsubscribe();
   }
 
   /** Load ports, retrying with backoff to ride out backend cold starts. */
@@ -122,6 +155,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
           this.globals.portsData.set(ports);
           this.portsLoading.set(false);
           this.loadError.set(null);
+          this.restoreFromUrl();
         },
         error: () => {
           this.portsLoading.set(false);
@@ -132,16 +166,102 @@ export class SidebarComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Restore a shared link (?ship=<IMO>&from=<LOCODE>&to=<LOCODE>) once the
+   * ports are in. The ship is looked up by IMO via ship search (exact IMO
+   * matches rank first); if all three resolve, the estimate runs straight
+   * away so the link lands on the result. Unknown values are ignored.
+   */
+  private restoreFromUrl(): void {
+    if (this.restoredFromUrl || typeof window === 'undefined') {
+      return;
+    }
+    this.restoredFromUrl = true;
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get('from');
+    const to = params.get('to');
+    const shipImo = params.get('ship');
+    if (!from && !to && !shipImo) {
+      return;
+    }
+    const findPort = (value: string | null) =>
+      value
+        ? this.portOptions().find(
+            (p) =>
+              p.locode?.toLowerCase() === value.toLowerCase() ||
+              p.port.toLowerCase() === value.toLowerCase(),
+          )
+        : undefined;
+    const origin = findPort(from);
+    const destination = findPort(to);
+    if (origin) this.globals.originPort.set(origin);
+    if (destination) this.globals.destinationPort.set(destination);
+
+    if (!shipImo) {
+      return;
+    }
+    this.restoreSub = this.apiService
+      .searchBoats(shipImo)
+      .pipe(catchError(() => EMPTY))
+      .subscribe((ships) => {
+        const ship = ships.find((s) => s.imo === shipImo);
+        if (!ship) {
+          return;
+        }
+        this.shipOptions.set([ship]);
+        this.globals.selectedShip.set(ship);
+        if (origin && destination && !samePort(origin, destination)) {
+          this.estimate();
+        }
+      });
+  }
+
+  /** ng-select identity: ports by LOCODE/coords, ships by IMO. */
+  comparePorts = (a: Port, b: Port) => !!a && !!b && samePort(a, b);
+  compareShips = (a: Ship, b: Ship) => !!a && !!b && a.imo === b.imo;
+
   onSelectShip(ship: Ship | null): void {
     this.globals.selectedShip.set(ship);
+    this.globals.syncUrl();
   }
 
   onSelectOrigin(port: Port | null): void {
     this.globals.originPort.set(port);
+    this.globals.syncUrl();
   }
 
   onSelectDestination(port: Port | null): void {
     this.globals.destinationPort.set(port);
+    this.globals.syncUrl();
+  }
+
+  swapPorts(): void {
+    const origin = this.globals.originPort();
+    this.globals.originPort.set(this.globals.destinationPort());
+    this.globals.destinationPort.set(origin);
+    this.globals.syncUrl();
+  }
+
+  /** Example chip: set both ports; estimate at once if a ship is chosen. */
+  applyExample(example: { origin?: Port; destination?: Port }): void {
+    if (!example.origin || !example.destination) {
+      return;
+    }
+    this.globals.originPort.set(example.origin);
+    this.globals.destinationPort.set(example.destination);
+    this.globals.syncUrl();
+    if (this.globals.selectedShip() && !this.globals.estimating()) {
+      this.estimate();
+    } else {
+      this.globals.showToast('Ports set — now search for a ship to estimate.');
+    }
+  }
+
+  async copyShareLink(): Promise<void> {
+    const ok = await this.globals.copyShareLink();
+    this.globals.showToast(
+      ok ? 'Share link copied to clipboard.' : 'Copy failed — the link is in the address bar.',
+    );
   }
 
   estimate(): void {
@@ -151,6 +271,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (!ship || !origin || !destination) {
       return;
     }
+    this.globals.syncUrl();
     this.globals.estimating.set(true);
     this.globals.estimateError.set(null);
     this.apiService.estimateVoyage(ship, origin, destination).subscribe({
@@ -160,9 +281,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
         // On a phone the result/map sit below the form: bring them into
         // view so the estimate does not appear to do nothing.
         if (typeof window !== 'undefined' && window.innerWidth <= 860) {
-          document
-            .getElementById('results')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          document.getElementById('results')?.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'start',
+          });
         }
       },
       error: () => {
@@ -174,4 +297,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
       },
     });
   }
+}
+
+/** Port identity: LOCODE when both have one (some ports have none),
+ *  otherwise name + country + coordinates. */
+function samePort(a: Port, b: Port): boolean {
+  if (a.locode && b.locode) {
+    return a.locode === b.locode;
+  }
+  return a.port === b.port && a.country === b.country && a.lat === b.lat && a.lon === b.lon;
 }

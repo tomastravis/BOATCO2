@@ -19,6 +19,7 @@
       [minTermLength]="2"
       [loading]="shipSearchLoading()"
       typeToSearchText="Type at least 2 letters to search ships"
+      [compareWith]="compareShips"
       [ngModel]="globals.selectedShip()"
       (ngModelChange)="onSelectShip($event)"
       [notFoundText]="'No ships found'"
@@ -40,10 +41,26 @@
       [placeholder]="portsLoading() ? 'Loading ports…' : 'Select origin port'"
       [loading]="portsLoading()"
       [disabled]="portsLoading()"
+      [compareWith]="comparePorts"
       [ngModel]="globals.originPort()"
       (ngModelChange)="onSelectOrigin($event)"
       [notFoundText]="'No ports found'"
     ></ng-select>
+
+    <div class="swap-row">
+      <button
+        type="button"
+        class="btn-swap"
+        aria-label="Swap origin and destination ports"
+        [disabled]="!globals.originPort() && !globals.destinationPort()"
+        (click)="swapPorts()"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+        </svg>
+        Swap ports
+      </button>
+    </div>
 
     <label for="destinationSelect">Destination port</label>
     <ng-select
@@ -53,14 +70,42 @@
       [placeholder]="portsLoading() ? 'Loading ports…' : 'Select destination port'"
       [loading]="portsLoading()"
       [disabled]="portsLoading()"
+      [compareWith]="comparePorts"
       [ngModel]="globals.destinationPort()"
       (ngModelChange)="onSelectDestination($event)"
       [notFoundText]="'No ports found'"
     ></ng-select>
 
     <button type="button" class="btn-submit" [disabled]="!canEstimate()" (click)="estimate()">
-      {{ globals.estimating() ? 'Estimating…' : 'Estimate CO₂' }}
+      {{ globals.estimating() ? 'Plotting course…' : 'Estimate CO₂' }}
     </button>
+
+    <button
+      type="button"
+      class="bc-btn-ghost btn-copy"
+      *ngIf="hasFullSelection()"
+      (click)="copyShareLink()"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+      </svg>
+      Copy share link
+    </button>
+
+    <div class="examples" *ngIf="examples().length">
+      <p class="examples-label" id="examplesLabel">Try an example route</p>
+      <div class="bc-chips" role="group" aria-labelledby="examplesLabel">
+        <button
+          type="button"
+          class="bc-chip"
+          *ngFor="let example of examples()"
+          [disabled]="portsLoading() || globals.estimating()"
+          (click)="applyExample(example)"
+        >
+          {{ example.label }} <span class="bc-chip-note">{{ example.note }}</span>
+        </button>
+      </div>
+    </div>
 
     <p class="hint">
       Estimates use each ship's annual-average CO₂ per nautical mile, so they are

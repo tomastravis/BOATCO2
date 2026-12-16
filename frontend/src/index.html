@@ -2,10 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>BOATCO2</title>
+  <title>BOATCO2 — estimate a ship voyage's CO₂ emissions</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate a ship voyage's CO₂ emissions from its route distance and the ship's annual-average emissions per nautical mile (EU MRV 2022 data). Results are indicative only.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BOATCO2 — estimate a ship voyage's CO₂ emissions">
+  <meta property="og:description" content="Pick a ship and two ports to see the route and an indicative CO₂ estimate from EU MRV 2022 annual-average data.">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1219">
   <link rel="icon" type="image/x-icon" href="favicon.ico?any=param">
+  <script>
+    // Set the theme before first paint (stored choice wins, else system),
+    // so dark-mode visitors never see a white flash. ThemeService syncs
+    // with this attribute once Angular boots.
+    try {
+      var stored = localStorage.getItem('boatco2-theme');
+      var dark = stored ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) { /* private mode etc.: light default */ }
+  </script>
 </head>
 <body>
   <app-root></app-root>

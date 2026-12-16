@@ -5,7 +5,10 @@ ENV PATH="/app/venv/bin":$PATH
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade -r requirements.txt
+# uvicorn is only for this local dev image (and run.py); it is kept out
+# of requirements.txt because Vercel loads the ASGI app directly.
+# Keep the pin in sync with requirements-dev.txt.
+RUN pip install --no-cache-dir --upgrade -r requirements.txt uvicorn==0.30.6
 COPY . .
 
 EXPOSE 8000

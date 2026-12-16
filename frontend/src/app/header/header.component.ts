@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { GlobalsService } from '../globals.service';
+import { ThemeService } from '../theme.service';
 
 @Component({
   selector: 'app-header',
@@ -9,5 +10,8 @@ import { GlobalsService } from '../globals.service';
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
-  constructor(public globals: GlobalsService) {}  
+  constructor(
+    public globals: GlobalsService,
+    public theme: ThemeService,
+  ) {}
 }

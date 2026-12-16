@@ -2,6 +2,9 @@
 # TestClient (used in tests/test_api.py) needs httpx.
 httpx==0.27.2
 pytest==8.3.3
+# Local server only (backend/run.py); production on Vercel loads the
+# ASGI app directly, so uvicorn stays out of requirements.txt.
+uvicorn==0.30.6
 # Notebook/exploration only (backend/tests/*.ipynb); not used by the API,
 # kept out of requirements.txt so production/serverless bundles stay small.
 matplotlib==3.9.2
