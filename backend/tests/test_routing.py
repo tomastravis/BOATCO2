@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 try:
-    from app.services.landmask import (haversine_nm, is_land,
+    from app.services.landmask import (CANAL_BOXES, haversine_nm, is_land,
                                        segment_crosses_land,
                                        unwrap_longitudes)
     from app.services.searoutes import calculate_maritime_route
@@ -36,9 +36,8 @@ def land_nm(coords, skip_ends_nm=30):
             lon = a[0] + (b[0] - a[0]) * k / steps
             lat = a[1] + (b[1] - a[1]) * k / steps
             # Canal boxes are exempt in the repair; mirror that here.
-            if 32.0 <= lon <= 32.8 and 29.7 <= lat <= 31.5:
-                continue
-            if -80.2 <= lon <= -79.3 and 8.7 <= lat <= 9.6:
+            if any(x0 <= lon <= x1 and y0 <= lat <= y1
+                   for x0, y0, x1, y1 in CANAL_BOXES):
                 continue
             if is_land(lon, lat):
                 on_land += dist / steps
@@ -89,6 +88,48 @@ class RouteTests(unittest.TestCase):
         _, coords = self.route((114.17, 22.31), (-118.25, 33.75))
         jumps = [abs(b[0] - a[0]) for a, b in zip(coords, coords[1:])]
         self.assertLess(max(jumps), 30)
+
+    def test_shanghai_approach_follows_channel_no_loop(self):
+        # Screenshot bug: final leg looped up to Wusongkou and back
+        # south-east over land to the berth.
+        result, coords = self.route((-72.38, 46.4), (121.6, 31.38))
+        self.assertIn("Shanghai approach",
+                      result["route_geojson"].properties["corridors_applied"])
+        tail = [(lon % 360, lat) for lon, lat in coords[-6:]]
+        # Approach stays in the Yangtze south channel: never west of
+        # the port, latitudes monotonic-ish towards the berth.
+        self.assertTrue(all(lon >= 121.55 for lon, _ in tail))
+        self.assertAlmostEqual(coords[-1][0] % 360, 121.6, places=6)
+        self.assertEqual(coords[-1][1], 31.38)
+        self.assertGreater(result["distance"], 11000)
+        self.assertLess(result["distance"], 12500)
+
+    def test_suez_centreline_through_ismailia(self):
+        result, coords = self.route((4.49, 51.9), (114.17, 22.31))
+        self.assertIn("Suez Canal",
+                      result["route_geojson"].properties["corridors_applied"])
+        suez = [(lon, lat) for lon, lat in coords
+                if 31.8 < lon < 33.2 and 29.3 < lat < 32.2]
+        # Centreline passes Ismailia/Lake Timsah and the Bitter Lakes,
+        # not one straight segment beside the canal.
+        self.assertTrue(any(abs(lat - 30.60) < 0.05 for _, lat in suez))
+        self.assertTrue(any(abs(lat - 30.35) < 0.05 for _, lat in suez))
+        self.assertGreaterEqual(len(suez), 10)
+
+    def test_kiel_canal_shortcut_baltic(self):
+        # Network alone routes Hamburg->Gdansk around Denmark (~804 nm).
+        result, _ = self.route((9.99, 53.54), (18.65, 54.4))
+        self.assertIn("Kiel Canal",
+                      result["route_geojson"].properties["corridors_applied"])
+        self.assertLess(result["distance"], 550)
+
+    def test_corinth_and_panama_corridors(self):
+        result, _ = self.route((23.65, 37.94), (21.73, 38.25))
+        self.assertIn("Corinth Canal",
+                      result["route_geojson"].properties["corridors_applied"])
+        result, _ = self.route((-74.0, 40.7), (-118.25, 33.75))
+        self.assertIn("Panama Canal",
+                      result["route_geojson"].properties["corridors_applied"])
 
     def test_true_port_coordinates_kept(self):
         _, coords = self.route((-5.43, 36.14), (4.49, 51.9))
