@@ -93,6 +93,23 @@ export class AppComponent {
       }
     });
 
+    // Switching section replaces the whole screen: jump back to the top so
+    // the new section is visible immediately, not after scrolling up.
+    let firstView = true;
+    effect(() => {
+      this.globals.view();
+      if (firstView) {
+        firstView = false;
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+          document.querySelector('.sidebar')?.scrollTo({ top: 0 });
+        });
+      }
+    });
+
     // afterNextRender only runs in the browser, once the #map element is
     // laid out, so Leaflet measures the container correctly (and the
     // server-prerendered page never tries to initialise a map).
