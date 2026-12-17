@@ -111,3 +111,17 @@ def test_algeciras_zhenjiang_via_yangtze():
     result = calculate_combined_route(ALGECIRAS, (119.39, 32.21), False, True)
     assert 8500 < result["distance"] < 10500
     assert result["routing_notes"]
+
+
+def test_algeciras_montreal_uses_inland_centreline():
+    # Item 23: Montreal is itself a gateway, so a zero-length inland
+    # leg + coarse sea route used to win and cut Ile Marie/Bouchard.
+    # Combined route must stitch at Quebec and follow the NHN
+    # centreline through the Vercheres south channel.
+    result = calculate_combined_route(ALGECIRAS, (-73.51, 45.55),
+                                      False, True)
+    coords = result["route_geojson"]["geometry"]["coordinates"]
+    vercheres = [c for c in coords if 45.75 <= c[1] <= 45.86]
+    assert len(vercheres) >= 4
+    assert any(abs(lon + 73.331) < 0.01 and abs(lat - 45.805) < 0.01
+               for lon, lat in vercheres)

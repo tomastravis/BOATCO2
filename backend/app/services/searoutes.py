@@ -220,20 +220,29 @@ def calculate_combined_route(origin, destination,
         if direct:
             coords = direct[0]
     if coords is None and (origin_inland or dest_inland):
+        # A zero-length leg to a gateway at the port itself (e.g.
+        # Montreal) lets the coarse sea network draw the river leg
+        # straight across islands, defeating the inland centreline.
+        # Prefer a real inland leg when one exists.
+        def real_legs(lonlat):
+            legs = inland_legs_to_gateways(*lonlat)
+            real = [leg for leg in legs if leg[2] > 1.0]
+            return real or legs
+
         candidates = []
         if origin_inland and dest_inland:
-            for gw_o, leg_o, _ in inland_legs_to_gateways(*origin)[:2]:
-                for gw_d, leg_d, _ in inland_legs_to_gateways(*destination)[:2]:
+            for gw_o, leg_o, _ in real_legs(origin)[:2]:
+                for gw_d, leg_d, _ in real_legs(destination)[:2]:
                     sea = _sea_coords(gw_o, gw_d)
                     if sea:
                         candidates.append(_join(leg_o, sea, leg_d[::-1]))
         elif origin_inland:
-            for gw, leg, _ in inland_legs_to_gateways(*origin)[:3]:
+            for gw, leg, _ in real_legs(origin)[:3]:
                 sea = _sea_coords(gw, destination)
                 if sea:
                     candidates.append(_join(leg, sea))
         else:
-            for gw, leg, _ in inland_legs_to_gateways(*destination)[:3]:
+            for gw, leg, _ in real_legs(destination)[:3]:
                 sea = _sea_coords(origin, gw)
                 if sea:
                     candidates.append(_join(sea, leg[::-1]))
