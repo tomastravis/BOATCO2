@@ -227,7 +227,7 @@
  {
   "port": "London",
   "country": "GB",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Bremen",
@@ -257,107 +257,107 @@
  {
   "port": "Kristinehamn",
   "country": "SE",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Lidkoping",
   "country": "SE",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Vasteras",
   "country": "SE",
-  "supported": false
+  "supported": true
  },
  {
   "port": "San Lorenzo",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Rosario",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Arroyo Seco",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "San Nicolas de Los Arroyos",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Zarate",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Campana",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Diamante",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Villa Constitucion",
   "country": "AR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Manaus",
   "country": "BR",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Puerto Ordaz",
   "country": "VE",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Nanjing",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Zhenjiang",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Anqing",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Jingzhou",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Yizheng",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Sanshui",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Gaoming",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Chencun",
   "country": "CN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Baton Rouge",
@@ -397,17 +397,17 @@
  {
   "port": "Kolkata",
   "country": "IN",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Samarinda",
   "country": "ID",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Rostov-on-Don",
   "country": "RU",
-  "supported": false
+  "supported": true
  },
  {
   "port": "Turkmenbashi",
