@@ -128,9 +128,17 @@ Some rows have missing coordinates (`NA`) and are filtered out by the API.
   - Two short curated centreline corridors where those graphs stop:
     St Lawrence (Quebec–Montreal–Lake Ontario) and Guadalquivir
     (Sanlúcar–Sevilla), factual waypoints.
-- 57 of 83 labelled inland ports are covered; the rest (Paraná,
-  Yangtze, Amazon, Thames, Swedish lakes, …) are labelled inland in
-  the UI with a note that the leg is approximated. Ship dimensions
+- River centreline corridors (`backend/data/river_corridors.json`)
+  cover the ports EURIS/NWN do not reach: Yangtze, Paraná (+ Palmas
+  branch), Amazon, Orinoco, Thames, Pearl/Xi, Ou, Hooghly, Mahakam,
+  Don, Göta älv/Lake Vänern, Lake Mälaren. Geometry derived from
+  **Natural Earth 1:10m rivers/lake centrelines** (public domain, no
+  permission needed, https://www.naturalearthdata.com/about/terms-of-use/),
+  simplified/densified, with factual estuary/lake waypoints where the
+  centreline stops. No OpenStreetMap data (ODbL share-alike avoided).
+- 82 of 83 labelled inland ports are covered. Turkmenbashi (Caspian)
+  remains labelled inland-but-unsupported: the Caspian is isolated
+  from the sea network, so its leg is approximated with a UI note. Ship dimensions
   are not in the MRV data, so no ship is blocked from an inland leg;
   the estimate notes that real access depends on size/draft/locks.
 

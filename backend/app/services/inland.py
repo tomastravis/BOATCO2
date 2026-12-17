@@ -30,6 +30,15 @@ GRAPH_FILE = (Path(__file__).resolve().parents[2] / "data"
               / "inland_graph.json.gz.b85")
 INLAND_PORTS_FILE = (Path(__file__).resolve().parents[2] / "data"
                      / "inland_ports.json")
+# River centreline corridors for inland ports the EURIS/NWN graph does
+# not reach (Yangtze, Parana, Amazon, Orinoco, Thames, Pearl/Xi, Ou,
+# Hooghly, Mahakam, Don, Gota/Vanern, Malaren). Geometry derived from
+# Natural Earth 1:10m rivers/lake centrelines (public domain; see
+# DATA.md), simplified and densified offline; factual estuary/lake
+# waypoints added where the centreline stops. Each corridor's first
+# point is its sea gateway.
+CORRIDORS_FILE = (Path(__file__).resolve().parents[2] / "data"
+                  / "river_corridors.json")
 
 # A port further than this from every inland node is not served by the
 # graph; it stays labelled inland-but-unsupported in the UI.
@@ -110,8 +119,23 @@ def _graph():
         weight = sum(haversine_nm(a, b) for a, b in zip(pts, pts[1:]))
         adjacency[i].append((j, weight, pts))
         adjacency[j].append((i, weight, pts[::-1]))
+    gateways = list(data.get("gateways", []))
+    if CORRIDORS_FILE.exists():
+        corridors = json.loads(CORRIDORS_FILE.read_text(encoding="utf-8"))
+        for corridor in corridors:
+            pts = [tuple(p) for p in corridor["points"]]
+            base = len(nodes)
+            nodes.extend(pts)
+            adjacency.extend([] for _ in pts)
+            for k in range(len(pts) - 1):
+                weight = haversine_nm(pts[k], pts[k + 1])
+                adjacency[base + k].append(
+                    (base + k + 1, weight, [pts[k], pts[k + 1]]))
+                adjacency[base + k + 1].append(
+                    (base + k, weight, [pts[k + 1], pts[k]]))
+            gateways.append(base)  # first point = sea gateway
     return {"nodes": nodes, "adjacency": adjacency,
-            "gateways": list(data.get("gateways", []))}
+            "gateways": gateways}
 
 
 @lru_cache(maxsize=1)
