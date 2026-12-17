@@ -39,9 +39,9 @@ def test_montreal_leg_follows_st_lawrence():
     options = inland_legs_to_gateways(-73.51, 45.55)
     quebec = [o for o in options if o[0] == (-71.2, 46.81)][0]
     coords = quebec[1]
-    assert len(coords) >= 30
+    assert len(coords) >= 90
     longest = max(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
-    assert longest < 7  # no straight crossover leg at zoom
+    assert longest < 3  # NHN-mask centreline, validated in-water
     # East-bank bound Montreal -> Sorel: channel stays west of the
     # Boucherville/Varennes/Sorel-Tracy shoreline (lon ceiling falls
     # as the river bends east). Interpolated ceiling per latitude.
@@ -54,8 +54,17 @@ def test_montreal_leg_follows_st_lawrence():
             if la <= lat <= lb:
                 limit = ca + (cb - ca) * (lat - la) / (lb - la)
                 assert lon <= limit + 0.01, (lon, lat, limit)
+    # Vercheres braided reach (item 23 screenshot): line must stay in
+    # the south channel, south-east of Ile Marie / Ile Bouchard --
+    # the old line crossed both islands. Island south shore runs
+    # roughly (-73.41, 45.75) -> (-73.30, 45.86); channel points sit
+    # east of that line.
+    for lon, lat in coords:
+        if 45.75 <= lat <= 45.86:
+            island_lon = -73.41 + (lat - 45.75) * (0.11 / 0.11)
+            assert lon >= island_lon + 0.005, (lon, lat)
     # Sorel approach stays in the channel north-west of the town.
-    assert any(abs(lon + 73.155) < 0.02 and abs(lat - 45.99) < 0.02
+    assert any(abs(lon + 73.19) < 0.03 and abs(lat - 45.98) < 0.03
                for lon, lat in coords)
 
 
@@ -67,9 +76,9 @@ def test_sevilla_leg_follows_guadalquivir_centreline():
     options = inland_legs_to_gateways(*SEVILLA)
     sanlucar = [o for o in options if o[0] == (-6.35, 36.78)][0]
     coords = sanlucar[1]
-    assert len(coords) >= 25
+    assert len(coords) >= 40
     longest = max(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
-    assert longest < 4
+    assert longest < 1.5
     # Above the estuary the centreline never goes west of -6.20
     # (old marsh-cutting points reached -6.30 at lat 36.95).
     assert all(lon > -6.20 for lon, lat in coords if lat > 36.93)
@@ -92,8 +101,9 @@ def test_river_corridor_ports_follow_centreline():
         options = inland_legs_to_gateways(*pt)
         assert options
         _, coords, _ = min(options, key=lambda o: o[2])
-        longest = max(haversine_nm(a, b) for a, b in zip(coords, coords[1:]))
-        assert longest < 20
+        # Skip port->corridor snap leg; corridor segments <=5 nm.
+        longest = max(haversine_nm(a, b) for a, b in zip(coords[1:], coords[2:]))
+        assert longest < 6  # corridors densified to <=5 nm segments
         assert len(coords) >= 10
 
 

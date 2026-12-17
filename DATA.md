@@ -127,15 +127,25 @@ Some rows have missing coordinates (`NA`) and are filtered out by the API.
     Bureau of Transportation Statistics.
   - Two short curated centreline corridors where those graphs stop:
     St Lawrence (Quebec–Montreal–Lake Ontario) and Guadalquivir
-    (Sanlúcar–Sevilla), factual waypoints.
+    (Sanlúcar–Sevilla). The Montreal–Quebec centreline (113 points,
+    longest segment 2.4 nm) was derived offline from the **Canada
+    National Hydro Network** waterbody/watercourse layers (1:50 000,
+    Open Government Licence – Canada; attribution: Natural Resources
+    Canada, National Hydro Network) by clearance-weighted A* over a
+    fine water mask, segment-validated in-water — see
+    `tools/refine_river_corridors.py`. Natural Earth 1:10m alone
+    cannot do this: it generalises the river into the continent
+    polygon, with no channel/island polygons at braided reaches.
+    Guadalquivir follows the Natural Earth centreline, densified to
+    <=1.2 nm segments.
 - River centreline corridors (`backend/data/river_corridors.json`)
   cover the ports EURIS/NWN do not reach: Yangtze, Paraná (+ Palmas
   branch), Amazon, Orinoco, Thames, Pearl/Xi, Ou, Hooghly, Mahakam,
   Don, Göta älv/Lake Vänern, Lake Mälaren. Geometry derived from
   **Natural Earth 1:10m rivers/lake centrelines** (public domain, no
   permission needed, https://www.naturalearthdata.com/about/terms-of-use/),
-  simplified/densified, with factual estuary/lake waypoints where the
-  centreline stops. No OpenStreetMap data (ODbL share-alike avoided).
+  simplified/densified (segments <=5 nm after the item-23 audit),
+  with factual estuary/lake waypoints where the centreline stops. No OpenStreetMap data (ODbL share-alike avoided).
 - 82 of 83 labelled inland ports are covered. Turkmenbashi (Caspian)
   remains labelled inland-but-unsupported: the Caspian is isolated
   from the sea network, so its leg is approximated with a UI note. Ship dimensions
