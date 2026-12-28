@@ -4,9 +4,11 @@ A public estimator for the CO₂ emissions of a ship voyage: pick a ship, pick a
 origin and destination port, and BOATCO2 draws an approximate sea route on a map
 and estimates the fuel burned and CO₂ emitted on that route.
 
+Live at https://boatco2.vercel.app
+
 BOATCO2 began as a master's dissertation project (originally an R Shiny app)
-and is being rebuilt as a Python (FastAPI) backend with an Angular + Leaflet
-frontend.
+and has been rebuilt as a Python (FastAPI) backend with an Angular 22 +
+Leaflet frontend.
 
 ## How the estimate works
 
@@ -32,8 +34,10 @@ This is an **estimator, not a measurement**:
   figure, not that voyage's actual emissions. Speed alone changes fuel burn
   roughly with the cube of speed, and this model does not account for speed,
   load, draught, currents, weather or time in port.
-- The ship dataset is several years old (see DATA.md). Ships have been
-  renamed, scrapped or re-engined since, and newer ships are missing.
+- The ship dataset is the EU MRV 2024 refresh (EMSA THETIS-MRV,
+  12,958 ships; see DATA.md). It is still an annual-average snapshot:
+  ships renamed, scrapped or re-engined since reporting, and ships that
+  do not report to EU MRV, will not match reality exactly.
 - Treat results as order-of-magnitude comparisons between ships and routes,
   not as auditable emissions figures.
 
@@ -69,16 +73,14 @@ deployment.
 
 - `backend/` — FastAPI app (`app/main.py`, `app/routers/`, `app/services/`)
   and the CSV datasets in `backend/data/`.
-- `frontend/` — Angular 18 app with a Leaflet/OpenStreetMap map.
+- `frontend/` — Angular 22 app with a Leaflet/OpenStreetMap map.
 - `DATA.md` — data provenance, vintage and known accuracy limits.
 
 ## Status
 
-Work in progress. The ship/port browsing, route calculation and CO₂ estimate
-are being wired together and the dataset is due a refresh from current
-official sources (EU MRV/THETIS-MRV, World Port Index) with documented
-provenance. See DATA.md for what is known and what is inferred about the
-current data.
+Live at https://boatco2.vercel.app — ship/port browsing, route
+calculation and CO₂ estimate are wired together, on the EU MRV 2024
+dataset (12,958 ships). See DATA.md for provenance and known limits.
 
 ## Licence
 
