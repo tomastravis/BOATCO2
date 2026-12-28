@@ -1,4 +1,4 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { GlobalsService } from '../globals.service';
@@ -18,11 +18,11 @@ const ASSUMED_KNOTS = 15;
 
 /** Results panel: distance, fuel and CO2 estimate with method/uncertainty. */
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
+    selector: 'app-dashboard',
+    imports: [CommonModule],
+    templateUrl: './dashboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent {
   /** Animated counter values (final values are exposed to screen readers). */

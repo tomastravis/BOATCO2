@@ -2,12 +2,16 @@
   <aside class="sidebar">
     <h2>Route Details</h2>
 
-    <div class="load-error" *ngIf="loadError()" role="alert">
-      <p>{{ loadError() }}</p>
-      <button type="button" class="btn-retry" *ngIf="!portsLoading() && globals.portsData().length === 0" (click)="loadPorts()">
-        Try again
-      </button>
-    </div>
+    @if (loadError()) {
+      <div class="load-error" role="alert">
+        <p>{{ loadError() }}</p>
+        @if (!portsLoading() && globals.portsData().length === 0) {
+          <button type="button" class="btn-retry" (click)="loadPorts()">
+            Try again
+          </button>
+        }
+      </div>
+    }
 
     <label for="shipSelect">Ship</label>
     <ng-select
@@ -23,15 +27,17 @@
       [ngModel]="globals.selectedShip()"
       (ngModelChange)="onSelectShip($event)"
       [notFoundText]="'No ships found'"
-    >
+      >
       <ng-template ng-option-tmp let-ship="item">
         {{ ship.name }} <small>({{ ship.ship_type }}, IMO {{ ship.imo }})</small>
       </ng-template>
     </ng-select>
-    <p class="hint" *ngIf="globals.selectedShip() as ship">
-      {{ ship.ship_type }} · annual average {{ ship.co2_kg_per_nm | number: '1.0-0' }} kg
-      CO₂ per nautical mile
-    </p>
+    @if (globals.selectedShip(); as ship) {
+      <p class="hint">
+        {{ ship.ship_type }} · annual average {{ ship.co2_kg_per_nm | number: '1.0-0' }} kg
+        CO₂ per nautical mile
+      </p>
+    }
 
     <label for="originSelect">Origin port</label>
     <ng-select
@@ -54,7 +60,7 @@
         aria-label="Swap origin and destination ports"
         [disabled]="!globals.originPort() && !globals.destinationPort()"
         (click)="swapPorts()"
-      >
+        >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
           <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
         </svg>
@@ -80,32 +86,36 @@
       {{ globals.estimating() ? 'Plotting course…' : 'Estimate CO₂' }}
     </button>
 
-    <button
-      type="button"
-      class="bc-btn-ghost btn-copy"
-      *ngIf="hasFullSelection()"
-      (click)="copyShareLink()"
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-        <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
-      </svg>
-      Copy share link
-    </button>
-
-    <div class="examples" *ngIf="examples().length">
-      <p class="examples-label" id="examplesLabel">Try an example route</p>
-      <div class="bc-chips" role="group" aria-labelledby="examplesLabel">
-        <button
-          type="button"
-          class="bc-chip"
-          *ngFor="let example of examples()"
-          [disabled]="portsLoading() || globals.estimating()"
-          (click)="applyExample(example)"
+    @if (hasFullSelection()) {
+      <button
+        type="button"
+        class="bc-btn-ghost btn-copy"
+        (click)="copyShareLink()"
         >
-          {{ example.label }} <span class="bc-chip-note">{{ example.note }}</span>
-        </button>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+        </svg>
+        Copy share link
+      </button>
+    }
+
+    @if (examples().length) {
+      <div class="examples">
+        <p class="examples-label" id="examplesLabel">Try an example route</p>
+        <div class="bc-chips" role="group" aria-labelledby="examplesLabel">
+          @for (example of examples(); track example) {
+            <button
+              type="button"
+              class="bc-chip"
+              [disabled]="portsLoading() || globals.estimating()"
+              (click)="applyExample(example)"
+              >
+              {{ example.label }} <span class="bc-chip-note">{{ example.note }}</span>
+            </button>
+          }
+        </div>
       </div>
-    </div>
+    }
 
     <p class="hint">
       Estimates use each ship's annual-average CO₂ per nautical mile, so they are

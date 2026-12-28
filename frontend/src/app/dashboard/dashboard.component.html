@@ -1,30 +1,36 @@
 <section class="dashboard" aria-live="polite" [attr.aria-busy]="globals.estimating()">
-  <p class="error" *ngIf="globals.estimateError() && !globals.estimating()">
-    {{ globals.estimateError() }}
-  </p>
+  @if (globals.estimateError() && !globals.estimating()) {
+    <p class="error">
+      {{ globals.estimateError() }}
+    </p>
+  }
 
   <!-- Plotting-course skeleton while the estimate runs -->
-  <div class="bc-skeleton-card" *ngIf="globals.estimating()" role="status">
-    <p class="bc-plotting">
-      <svg class="bc-compass" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.7 6.3-2 5.4-5.4 2 2-5.4 5.4-2zM12 13.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/>
-      </svg>
-      Plotting course…
-      <span class="plotting-route" *ngIf="globals.originPort() && globals.destinationPort()">
-        {{ globals.originPort()!.port }} → {{ globals.destinationPort()!.port }}
-      </span>
-    </p>
-    <div class="bc-skel bc-skel-title" aria-hidden="true"></div>
-    <div class="bc-skel-row" aria-hidden="true">
-      <div class="bc-skel bc-skel-stat"></div>
-      <div class="bc-skel bc-skel-stat"></div>
-      <div class="bc-skel bc-skel-stat"></div>
+  @if (globals.estimating()) {
+    <div class="bc-skeleton-card" role="status">
+      <p class="bc-plotting">
+        <svg class="bc-compass" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.7 6.3-2 5.4-5.4 2 2-5.4 5.4-2zM12 13.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/>
+        </svg>
+        Plotting course…
+        @if (globals.originPort() && globals.destinationPort()) {
+          <span class="plotting-route">
+            {{ globals.originPort()!.port }} → {{ globals.destinationPort()!.port }}
+          </span>
+        }
+      </p>
+      <div class="bc-skel bc-skel-title" aria-hidden="true"></div>
+      <div class="bc-skel-row" aria-hidden="true">
+        <div class="bc-skel bc-skel-stat"></div>
+        <div class="bc-skel bc-skel-stat"></div>
+        <div class="bc-skel bc-skel-stat"></div>
+      </div>
+      <div class="bc-skel bc-skel-line" aria-hidden="true"></div>
     </div>
-    <div class="bc-skel bc-skel-line" aria-hidden="true"></div>
-  </div>
+  }
 
-  <ng-container *ngIf="!globals.estimating()">
-    <ng-container *ngIf="globals.estimate() as estimate; else noEstimate">
+  @if (!globals.estimating()) {
+    @if (globals.estimate(); as estimate) {
       <div class="bc-result-in">
         <div class="result-head">
           <h2>{{ estimate.origin.port }} → {{ estimate.destination.port }}</h2>
@@ -38,11 +44,13 @@
         <p class="ship-line">
           {{ estimate.ship.name }} ({{ estimate.ship.ship_type }}, IMO {{ estimate.ship.imo }})
         </p>
-
-        <ul class="bc-tags" *ngIf="routeTags(estimate).length" aria-label="Route features">
-          <li class="bc-tag" *ngFor="let tag of routeTags(estimate)">{{ tag }}</li>
-        </ul>
-
+        @if (routeTags(estimate).length) {
+          <ul class="bc-tags" aria-label="Route features">
+            @for (tag of routeTags(estimate); track tag) {
+              <li class="bc-tag">{{ tag }}</li>
+            }
+          </ul>
+        }
         <dl class="results">
           <div>
             <dt>Route distance</dt>
@@ -74,7 +82,6 @@
             <dd>≈ {{ sailingDays(estimate) }} <span class="range">at an assumed 15 knots</span></dd>
           </div>
         </dl>
-
         <div class="bc-range">
           <div
             class="bc-range-track"
@@ -84,7 +91,7 @@
               ' to ' + (estimate.co2_tonnes_high | number: '1.0-0') +
               ' tonnes, central estimate ' + (estimate.co2_tonnes | number: '1.0-0') + ' tonnes'
             "
-          >
+            >
             <div
               class="bc-range-fill"
               [style.left.%]="rangeLeft(estimate)"
@@ -98,7 +105,6 @@
             <span>{{ estimate.co2_tonnes_high | number: '1.0-0' }} t</span>
           </div>
         </div>
-
         <div class="bc-compare" aria-label="Illustrative comparisons">
           <div class="bc-compare-card">
             <p class="bc-compare-value">≈ {{ carsEquivalent(estimate) }} cars</p>
@@ -114,18 +120,19 @@
           CO₂ per year (US EPA Greenhouse Gas Equivalencies Calculator) and a mature tree
           absorbs ≈21 kg of CO₂ per year (commonly cited USDA Forest Service figure).
         </p>
-
-        <p class="method" *ngFor="let note of estimate.routing_notes ?? []">{{ note }}</p>
+        @for (note of estimate.routing_notes ?? []; track note) {
+          <p class="method">{{ note }}</p>
+        }
         <p class="method">{{ estimate.method }}</p>
         <p class="vintage">{{ estimate.data_vintage }}.</p>
       </div>
-    </ng-container>
-
-    <ng-template #noEstimate>
-      <p class="empty" *ngIf="!globals.estimateError()">
-        Select a ship, an origin port and a destination port, then choose
-        “Estimate CO₂” to see the route and an indicative emissions estimate.
-      </p>
-    </ng-template>
-  </ng-container>
+    } @else {
+      @if (!globals.estimateError()) {
+        <p class="empty">
+          Select a ship, an origin port and a destination port, then choose
+          “Estimate CO₂” to see the route and an indicative emissions estimate.
+        </p>
+      }
+    }
+  }
 </section>

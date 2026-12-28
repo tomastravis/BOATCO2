@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { GlobalsService } from '../globals.service';
 
@@ -8,11 +8,11 @@ import { GlobalsService } from '../globals.service';
  * The Main dashboard (calculator form + map) lives in AppComponent.
  */
 @Component({
-  selector: 'app-pages',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './pages.component.html',
-  styleUrl: './pages.component.css',
+    selector: 'app-pages',
+    imports: [CommonModule],
+    templateUrl: './pages.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './pages.component.css'
 })
 export class PagesComponent {
   /** Editable CO2 tonnes; starts from the latest estimate if there is one. */
