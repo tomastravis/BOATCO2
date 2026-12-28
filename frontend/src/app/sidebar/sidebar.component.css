@@ -102,24 +102,20 @@
   white-space: nowrap;
 }
 :host ::ng-deep .ng-select input { color: var(--text); }
-:host ::ng-deep .ng-dropdown-panel {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  box-shadow: var(--shadow-lg);
-  z-index: 1050;
+/* Dropdown panel rules live in global styles.css: ng-select 24 renders the
+   panel through a CDK overlay at the end of <body>, outside this component,
+   so :host-scoped rules no longer match it (transparent panel, 28 Dec). */
+/* Arrow triangle (default theme not imported). */
+:host ::ng-deep .ng-select .ng-arrow-wrapper { width: 1.25rem; flex: none; }
+:host ::ng-deep .ng-select .ng-arrow {
+  border-style: solid;
+  border-width: 5px 5px 2.5px;
+  border-color: var(--muted) transparent transparent;
 }
-:host ::ng-deep .ng-dropdown-panel .ng-option {
-  padding: 0.65rem 0.75rem;
-  min-height: 44px;
-  color: var(--text);
-  background-color: var(--surface);
+:host ::ng-deep .ng-select.ng-select-opened .ng-arrow {
+  border-width: 2.5px 5px 5px;
+  border-color: transparent transparent var(--muted);
 }
-:host ::ng-deep .ng-dropdown-panel .ng-option-marked,
-:host ::ng-deep .ng-dropdown-panel .ng-option-selected {
-  background-color: var(--surface-2);
-}
-:host ::ng-deep .ng-dropdown-panel .ng-option-selected { font-weight: 700; }
 
 .hint { font-size: 0.85rem; color: var(--muted); }
 .load-error { color: var(--danger); font-weight: 600; }
