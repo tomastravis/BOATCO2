@@ -353,3 +353,59 @@ ul {
 @keyframes egg-sail{0%{opacity:0;transform:translate(-85%,10px) rotate(-5deg)}18%{opacity:1}55%{transform:translate(-45%,-5px) rotate(3deg)}100%{opacity:0;transform:translate(5%,-14px) rotate(-2deg)}}
 @keyframes egg-pop{0%{opacity:0;transform:translateY(5px) scale(.85)}15%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px) scale(.95)}}
 @media(prefers-reduced-motion:reduce){.egg-active img,.egg-ripples i,.egg-boat,.egg-message{animation:none}.egg-ripples{display:none}.egg-boat{opacity:1;transform:translateX(-50%)}.egg-message{opacity:1}}
+
+/* ------------------------------------------------------------------ */
+/* ng-select dropdown panel (global on purpose).                       */
+/* ng-select 24 renders the panel through a CDK overlay appended to   */
+/* <body>, outside the sidebar component, so component-scoped         */
+/* ::ng-deep rules cannot reach it. Without these rules the panel is  */
+/* transparent and its options overlap the fields below (Tomas        */
+/* screenshot 28 Dec 2026, mobile dark mode). Colours come from the   */
+/* design tokens, so light and dark both work. Covers all three       */
+/* selects: ship, origin port, destination port.                      */
+/* ------------------------------------------------------------------ */
+.cdk-overlay-container { z-index: 1200; }
+.cdk-overlay-pane { max-width: calc(100vw - 2rem); }
+.ng-dropdown-panel {
+  opacity: 1;
+  width: var(--ng-select-width, 100%);
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: var(--shadow-lg);
+  font-size: 16px;
+}
+.ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: min(240px, 50dvh);
+  overflow-y: auto;
+  background-color: var(--surface);
+}
+.ng-dropdown-panel .ng-option {
+  box-sizing: border-box;
+  display: block;
+  line-height: 1.35;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  color: var(--text);
+  background-color: var(--surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ng-dropdown-panel .ng-option small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ng-dropdown-panel .ng-option-marked,
+.ng-dropdown-panel .ng-option-selected {
+  background-color: var(--surface-2);
+}
+.ng-dropdown-panel .ng-option-selected { font-weight: 700; }
+.ng-dropdown-panel .ng-option-disabled {
+  color: var(--muted);
+  cursor: default;
+}
