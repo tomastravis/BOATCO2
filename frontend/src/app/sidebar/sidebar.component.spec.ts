@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, defer, of, throwError } from 'rxjs';
 
 import { ApiService, Port } from '../services/api.service';
 import { SidebarComponent } from './sidebar.component';
@@ -23,10 +23,12 @@ describe('SidebarComponent', () => {
         {
           provide: ApiService,
           useValue: {
-            getPorts: () => {
-              getPortsCalls++;
-              return getPortsImpl();
-            },
+            // defer: retry() resubscribes, so count each subscription attempt.
+            getPorts: () =>
+              defer(() => {
+                getPortsCalls++;
+                return getPortsImpl();
+              }),
             searchBoats: () => of([]),
             estimateVoyage: () => throwError(() => new Error('unused')),
           },
@@ -41,7 +43,7 @@ describe('SidebarComponent', () => {
   it('should create and load ports without an error banner', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
-    expect(component.portsLoading()).toBeFalse();
+    expect(component.portsLoading()).toBe(false);
     expect(component.loadError()).toBeNull();
     expect(component.portOptions().length).toBe(1);
   });
@@ -53,12 +55,12 @@ describe('SidebarComponent', () => {
 
     fixture.detectChanges();
     // Still loading (no error shown) while retries are in flight.
-    expect(component.portsLoading()).toBeTrue();
+    expect(component.portsLoading()).toBe(true);
     expect(component.loadError()).toBeNull();
 
     tick(1000); // first backoff
     tick(2000); // second backoff -> success
-    expect(component.portsLoading()).toBeFalse();
+    expect(component.portsLoading()).toBe(false);
     expect(component.loadError()).toBeNull();
     expect(component.portOptions().length).toBe(1);
     expect(getPortsCalls).toBe(3);
@@ -69,7 +71,7 @@ describe('SidebarComponent', () => {
 
     fixture.detectChanges();
     tick(1000 + 2000 + 4000 + 8000);
-    expect(component.portsLoading()).toBeFalse();
+    expect(component.portsLoading()).toBe(false);
     expect(component.loadError()).toContain('port list could not be loaded');
     expect(component.loadError()).not.toContain('backend');
     expect(getPortsCalls).toBe(5); // initial attempt + 4 retries

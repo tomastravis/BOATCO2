@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID, computed, signal } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   EMPTY,
   Subject,
@@ -31,11 +31,11 @@ const EXAMPLE_ROUTES: ExampleRoute[] = [
 ];
 
 @Component({
-  selector: 'app-sidebar',
-  standalone: true,
-  imports: [CommonModule, NgSelectModule, FormsModule],
-  templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.css'],
+    selector: 'app-sidebar',
+    imports: [CommonModule, NgSelectModule, FormsModule],
+    templateUrl: './sidebar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   /** Persistent, user-friendly error (only after retries are exhausted). */

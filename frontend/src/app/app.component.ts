@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, afterNextRender, effect, signal } from '@angular/core';
+
+import { Component, afterNextRender, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -48,11 +48,11 @@ const SHIP_SVG =
   '<path d="M20 21c-1.39 0-2.78-.47-4-1.35C14.78 20.53 13.39 21 12 21s-2.78-.47-4-1.35C6.78 20.53 5.39 21 4 21H2v-2h2c1.38 0 2.74-.35 4-.99V9c0-1.1.9-2 2-2h1V5c0-.55.45-1 1-1s1 .45 1 1v2h1c1.1 0 2 .9 2 2v9.01c1.26.64 2.62.99 4 .99h2v2h-2zM6 13l1.5 2h9L18 13H6z"/></svg>';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, DashboardComponent, CommonModule, HeaderComponent, SidebarComponent, PagesComponent],
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
+    selector: 'app-root',
+    imports: [RouterOutlet, DashboardComponent, HeaderComponent, SidebarComponent, PagesComponent],
+    templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./app.component.css']
 })
 export class AppComponent {
   AppName = 'BOATCO2';
