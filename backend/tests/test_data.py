@@ -22,7 +22,7 @@ class DataLoadingTests(unittest.TestCase):
     def test_known_ship_lookup(self):
         galeotta = boats_by_imo()["9891749"]
         self.assertIn("A GALEOTTA", galeotta["name"])
-        self.assertAlmostEqual(galeotta["co2_kg_per_nm"], 405.44)
+        self.assertAlmostEqual(galeotta["co2_kg_per_nm"], 381.98)  # EU MRV 2025 v123
 
     def test_ports_have_numeric_coordinates(self):
         ports = load_ports()
