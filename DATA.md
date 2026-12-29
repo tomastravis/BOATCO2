@@ -8,31 +8,48 @@ presents these numbers as more precise or more current than they are.
 *Inference* = a reasoned conclusion from evidence, not confirmed. *Unknown* =
 not recorded anywhere we have found.
 
-## `boat_co2_data_list.csv` — ships (12,958 rows) — EU MRV 2024
+## `boat_co2_data_list.csv` — ships (15,514 rows) — EU MRV 2025
 
 Columns: `imo`, `name`, `ship_type`, `fuel_kg_per_nm_consumption`,
 `c02_kg_per_nm_emissions` (note the `c02` spelling with a zero — kept for now
 to avoid breaking anything that reads it).
 
 - **Source:** EMSA THETIS-MRV, "EU MRV Publication of information",
-  2024 reporting year, version 258 (generated 15 Dec 2026), "2024 Full ERs"
-  sheet, downloaded 16 Dec 2026 from
+  2025 reporting year, version 123 (generated 29 Dec 2026), "2025 Full ERs"
+  sheet, downloaded 29 Dec 2026 from
   https://mrv.emsa.europa.eu/#public/emission-report
+  (public downloadable-files endpoint). Workbook SHA-256:
+  `73c63ad13cbdaf3c85576f11860ac22f6cc1def92574fffa92698aeb35011d32`.
 - **Licence/reuse:** Regulation (EU) 2015/757 Article 21 requires the
   Commission to make per-ship emissions information publicly available.
   EMSA's site disclaimer states: "Reproduction is authorised, provided the
   source is acknowledged, save where otherwise stated"
   (http://www.emsa.europa.eu/disclaimer.html). No contrary restriction was
   found on the THETIS-MRV public pages. Attribution: Source: EMSA
-  THETIS-MRV, EU MRV public emission reports 2024. © European Union.
+  THETIS-MRV, EU MRV public emission reports 2025. © European Union.
   Derived/filtered by BOATCO2; not endorsed by EMSA or the Commission.
-- **Processing:** full-reporting-period reports only; kept ships with
-  positive reported "Fuel consumption per distance [kg/n mile]" and
-  "CO₂ emissions per distance [kg CO₂/n mile]" (≤5,000), deduplicated by
-  IMO. 12,958 of 14,189 full reports kept. Raw workbook not committed;
-  reproduce by downloading the version above.
-- Previous vintage was EU MRV 2022 (11,614 ships, from Tomas's dissertation
-  extract). Ships that stopped reporting to EU MRV (e.g. ASTORIA) drop out.
+- **Processing:** identical filters to the 2024 build
+  (`tools/build_ship_data.py <workbook.xlsx> 2025`): full-reporting-period
+  reports only; kept ships with positive reported "Fuel consumption per
+  distance [kg/n mile]" and "CO₂ emissions per distance [kg CO₂/n mile]"
+  (≤5,000), deduplicated by IMO. 15,514 ships kept. Raw workbook not
+  committed; reproduce by downloading the version above.
+- **Scope decision (29 Dec 2026):** the wider 2025 MRV scope is included
+  as published, with no ship-type exclusions — including 591
+  "Other ship types (Offshore)" ships (586 of them new vs 2024) and the
+  expanded general-cargo/bulk coverage. Excluding types would make the
+  fleet definition arbitrary; the same filters as 2024 keep vintages
+  comparable. Users should note offshore annual-average kg/nm reflects
+  very different activity patterns from cargo voyages.
+- Previous vintage was EU MRV 2024 (12,958 ships, version 258), before
+  that EU MRV 2022 (11,614 ships, from Tomas's dissertation extract).
+  Ships that stopped reporting to EU MRV drop out.
+- **Validation:** before refreshing, the frozen 2024 model was tested
+  out-of-sample against 2025 actuals (10,036 IMO-matched ships): median
+  absolute error 7.1%, MAPE 11.3%, median actual/predicted 0.996 (no
+  calibration factor applied), 91.6% within ±25%, and the app's
+  ×0.7–×1.4 uncertainty band covered 96.1% of actuals. Full method,
+  by-type results and limits: [docs/validation-2025.md](docs/validation-2025.md).
 - Accuracy limits: kg/nm is an annual average over EEA-touching voyages,
   speeds, loads and weather. It is not a per-voyage measurement.
 
@@ -154,9 +171,8 @@ Some rows have missing coordinates (`NA`) and are filtered out by the API.
 
 ## Planned refresh (not done yet)
 
-- Emission factors rebuilt from the latest public EU MRV / THETIS-MRV export
-  (EMSA): CO₂/nm by ship type × size band, median and spread, keeping
-  named-ship lookup where MRV covers the ship. Reuse licence to verify first.
+- CO₂/nm by ship type × size band (median and spread) as a fallback for
+  ships not in MRV, keeping named-ship lookup where MRV covers the ship.
 - Ports replaced/extended with the World Port Index (NGA Pub 150, public
   download): https://msi.nga.mil/Publications/WPI
 - Every refreshed file gets its source, year, scope and licence recorded

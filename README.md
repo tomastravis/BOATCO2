@@ -34,8 +34,8 @@ This is an **estimator, not a measurement**:
   figure, not that voyage's actual emissions. Speed alone changes fuel burn
   roughly with the cube of speed, and this model does not account for speed,
   load, draught, currents, weather or time in port.
-- The ship dataset is the EU MRV 2024 refresh (EMSA THETIS-MRV,
-  12,958 ships; see DATA.md). It is still an annual-average snapshot:
+- The ship dataset is the EU MRV 2025 refresh (EMSA THETIS-MRV,
+  15,514 ships; see DATA.md). It is still an annual-average snapshot:
   ships renamed, scrapped or re-engined since reporting, and ships that
   do not report to EU MRV, will not match reality exactly.
 - Treat results as order-of-magnitude comparisons between ships and routes,
@@ -79,8 +79,12 @@ deployment.
 ## Status
 
 Live at https://boatco2.vercel.app — ship/port browsing, route
-calculation and CO₂ estimate are wired together, on the EU MRV 2024
-dataset (12,958 ships). See DATA.md for provenance and known limits.
+calculation and CO₂ estimate are wired together, on the EU MRV 2025
+dataset (15,514 ships). See DATA.md for provenance and known limits,
+and [docs/validation-2025.md](docs/validation-2025.md) for the
+out-of-sample validation of the previous (2024) model against 2025
+actuals: median error 7.1% over 10,036 matched ships, 91.6% within
+±25%, no calibration factor needed.
 
 ## Licence
 
